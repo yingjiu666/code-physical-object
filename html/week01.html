@@ -7,7 +7,7 @@
 </head>
 <body>
 <div class="container">
-    <a href="index.html" class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a >
 
     <header>
         <h1>WEEK 01</h1>
@@ -15,30 +15,76 @@
     </header>
 
     <main>
-        <h3>💡 课程日志 (Thoughts & Reflections)</h3>
-        <p>
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
+        <h3>🖤 课程日志 (Thoughts & Reflections)</h3>
+        <p class="intro-text">
+            本节课作为开篇，主要为我们揭示了这门课的核心目的，不仅要会写虚拟的代码，更要具备将其转化为物理实体的“创造力”。老师在课上强调了“创客（Maker）”的精神与广阔前景。真正的创客不仅仅停留在软件层面，而是能结合 3D 打印、PCB 打板等硬件技术，结合电路、数电等知识，将脑海中的 idea 变成看得见、摸得着的实物。<br><br>
+            此外，为了高效管理后续的项目图纸、嵌入式代码和文档，本节课还需要我们学习了解 Gitee，以及网站建立的基本结构，并独立制作网站并上传。
+        </p >
 
-        <h3>🎨 网站框架搭建+日志网站外观展示 (Media)</h3>
-        <div class="media-grid">
-            <div class="media-item">
-                <img src="../assets/3.2structure1.png" alt="网站框架搭建">
-                <p>
-                 <img src="../assets/3.2structure2.png" alt="网站框架搭建">
-                 <div class="caption">✧ 网站框架搭建 ✧</div>
+        <h3>⛓️ 本周作业记录 (Task Log)</h3>
+        <p>本周的作业要求是建立一个基于 Gitee 托管的个人学习日志网站，并且有严格的格式要求：必须包含 <code>/html/index.html</code> 作为入口文件。同时，这个日志未来还需要记录我们的期末项目创意、制作过程、演示视频等内容。</p >
+        
+        <p><strong>实践过程与遇到的问题：</strong></p >
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="step-title">01 / 前期准备</div>
+                <p>我使用 VS Code 顺利编写了基础的 HTML 框架，并建好了 html 和 assets 文件夹，里面包含了 index.html 以及 week01.html 到 week16.html 的日志占位文件。为了后续更改网页样式更加便利，我还将样式单独提出为 <code>style.css</code>。</p >
             </div>
-            <div class="media-item">
-                <p><p><p>
-                <img src="../assets/3.2website1.png" alt="照片缺失">
-                <div class="caption">✧ 网站外观展示 ✧</div>
+
+            <div class="timeline-item">
+                <div class="step-title">02 / 踩坑记录（文件夹层级错误）</div>
+                <p>在使用 Git 克隆远端仓库时，我不小心把 Gitee 上的仓库（code-physical-object）直接 clone 到了我本地的 html 文件夹里面！这导致我的网页主页并没有处于 <code>/html/index.html</code> 路径下，而是变成了嵌套结构。</p >
+            </div>
+
+            <div class="timeline-item">
+                <div class="step-title">03 / 解决过程</div>
+                <p>发现问题后，我没有重新敲代码，而是利用系统的剪切粘贴功能，将 code-physical-object 仓库文件夹移动到了最外层目录，然后再把我的 html 和 assets 文件夹全部放进这个仓库文件夹中。</p >
+            </div>
+
+            <div class="timeline-item">
+                <div class="step-title">04 / 成功上传</div>
+                <p>调整好目录后，我按照 Git 的标准工作流，在本地仓库打开 Git Bash，依次执行了：</p >
+                <ul class="cmd-list">
+                    <li><code>git add .</code> （将工作区代码添加到暂存区 Index）</li>
+                    <li><code>git commit -m "调整文件目录并上传网页代码"</code> （提交到本地仓库 Repository）</li>
+                    <li><code>git push</code> （推送到 Gitee 的远端仓库 Remote）</li>
+                </ul>
+                <p>最终顺利完成了作业的部署！</p >
             </div>
         </div>
 
-      <h3>💡一些思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+        <h3>📸 网站框架搭建+日志网站外观展示 (Media)</h3>
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/3.2structure1.png" alt="网站框架搭建图1">
+                <br><br>
+                <img src="../assets/3.2structure2.png" alt="网站框架搭建图2">
+                <div class="caption">✧ 网站框架搭建 ✧</div>
+            </div>
+            <div class="media-item">
+                 <!-- 用带高度的空div替代空p，精准控制下移距离 -->
+                 <div style="height: 80px;"></div> 
+                <img src="../assets/3.2cangku.png" alt="gitee仓库建立+代码上传托管">
+                <div class="caption">✧ gitee仓库创建+代码托管 ✧</div>
+            </div>
+        </div>
+
+        <h3>🕸️ 一些思考 (Thoughts & Reflections)</h3>
+        <div class="reflection-box reflection-content">
+            <p>关于这门课，我感到非常兴奋。代码不再只是屏幕上的输出，而是可以驱动现实世界运作的指令。</p >
+            <p>对于 Git 这个工具，其实我之前在打竞赛的时候就已经接触过 Gitee，所以对“远程仓库”的概念并不陌生。不过这里引发了我个人的一个小小疑问：</p >
+            
+            <div class="question-quote">
+                “我以前打比赛的时候，根本没有下载过这个黑框框的 Git Bash，直接在 Gitee 网页上拖拽文件，或者用其他软件也能把文件传上去，为什么这门课一定要我们下载 Git 并且敲代码命令呢？”
+            </div>
+
+            <p><strong>我查阅资料后的自我解答：</strong></p >
+            <p>确实，不用 Git Bash 也能传文件。我们可以通过网页端直接上传，或者使用像 GitHub Desktop、SourceTree 这样的图形化界面工具（GUI），老师的课件里其实也提到了这些 GUI 客户端。但我意识到，老师要求我们使用命令行的原因在于：</p >
+            
+            <ul style="padding-left: 20px;">
+                <li><strong>理解底层逻辑：</strong>网页拖拽其实掩盖了 <code>workspace -> Index -> Repository -> Remote</code> 这一套严谨的 Git 流转机制。只有敲过 <code>git add</code> 和 <code>git commit</code>，才真正明白“暂存区”和“本地版本库”的区别。</li>
+                <li><strong>专业开发者的标配：</strong>在未来复杂的创客项目或企业级开发中，我们可能要在没有图形界面的 Linux 服务器上部署代码，这时候只能依赖 Git 命令行。掌握命令行，才是掌握了最核心、最不受平台限制的硬核技能。</li>
+            </ul>
         </div>
     </main>
 </div>
