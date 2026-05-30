@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>期末创客项目 - 全世界只有喵可以摸鱼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+            line-height: 1.7;
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f7f8fa;
+            color: #2c3e50;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 14px 20px;
+            margin-bottom: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #34495e;
+            font-weight: 500;
+            padding: 6px 10px;
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+
+        nav a:hover {
+            background: #3498db;
+            color: #fff;
+        }
+
+        section {
+            margin-bottom: 45px;
+            background: #fff;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+        }
+
+        h1 {
+            font-size: 34px;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+
+        h2 {
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+
+        h3 {
+            color: #34495e;
+            margin: 22px 0 10px;
+            font-size: 19px;
+        }
+
+        h4 {
+            color: #2c3e50;
+            margin: 16px 0 8px;
+            font-size: 16px;
+        }
+
+        p {
+            margin: 10px 0;
+            color: #555;
+            font-size: 15px;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 8px;
+            margin: 12px 0;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #fff7e6, #eef7ff);
+            border-left: 5px solid #f39c12;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #ecf5ff;
+            color: #2980b9;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            margin: 4px 5px 4px 0;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .team-card {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 4px solid #9b59b6;
+        }
+
+        .timeline {
+            border-left: 3px solid #3498db;
+            padding-left: 18px;
+            margin-top: 14px;
+        }
+
+        .timeline-item {
+            margin-bottom: 22px;
+            padding: 16px;
+            background: #f8fbff;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            background: #3498db;
+            border-radius: 50%;
+            position: absolute;
+            left: -26px;
+            top: 22px;
+        }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .photo-card {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+        }
+
+        .photo-card p {
+            font-size: 14px;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .table th,
+        .table td {
+            border: 1px solid #e5e7eb;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .table th {
+            background: #f1f6fb;
+            color: #2c3e50;
+        }
+
+        .code-box {
+            background: #1e272e;
+            color: #d2dae2;
+            padding: 16px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .reflection-box {
+            background: #fff8f0;
+            border-left: 4px solid #e67e22;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .highlight {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2980b9;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <a href="index.html" class="back-link">← 返回主页面</a>
+
+    <nav>
+        <a href="#profile">Project Profile</a>
+        <a href="#design-log">Design Log</a>
+        <a href="#tech">Tech Stack & Code</a>
+        <a href="#reflection">Reflections</a>
+    </nav>
+
+    <section class="hero">
+        <h1>全世界只有喵可以摸鱼</h1>
+        <p>
+            这是我们期末创客项目的个人 HTML Log 页面。本页面记录项目简介、团队分工、
+            设计迭代过程、硬件与代码逻辑，以及最终遇到的问题和反思。
+        </p>
+        <div>
+            <span class="tag">ESP32-CAM</span>
+            <span class="tag">TFT显示屏</span>
+            <span class="tag">SG90舵机</span>
+            <span class="tag">光电传感器</span>
+            <span class="tag">3D打印</span>
+            <span class="tag">桌面专注装置</span>
+        </div>
+    </section>
+
+    <section id="profile">
+        <h2>Project Profile：项目简介</h2>
+
+        <h3>项目名称</h3>
+        <p><strong>《全世界只有喵可以摸鱼》</strong></p>
+
+        <h3>一句话产品定义</h3>
+        <p>
+            这是一个基于 ESP32-CAM、TFT 显示屏、光电传感器和 SG90 舵机制作的桌面专注提醒装置。
+            当用户拿走手机准备“摸鱼”时，小猫会挥动猫爪并敲击桌面，同时屏幕显示警告信息，
+            用一种可爱但强硬的方式提醒用户回到专注状态。
+        </p>
+
+        <h3>创意来源</h3>
+        <p>
+            在日常学习中，手机常常是影响专注状态的重要因素。我们希望做的不是一个普通的报警器，
+            而是一个有故事感、有情绪表达的创客装置。因此，我们把“摸鱼”这个网络梗转化成了一个实体场景：
+            小猫守着一条鱼，只有小猫可以摸鱼，人类不可以。
+        </p>
+
+        <p>
+            当手机被放在指定区域时，装置处于专注状态；当手机被拿走时，光电传感器检测到变化，
+            系统触发屏幕警告、蜂鸣器提醒和猫爪敲击动作。整个过程具有较强的现场展示效果，
+            也能让评委直观理解我们的创意。
+        </p>
+
+        <h3>团队成员与个人贡献</h3>
+        <div class="team-grid">
+            <div class="team-card">
+                <h4>熊思瑶</h4>
+                <p>
+                    负责项目日志网页整理、项目创意表达、部分硬件调试记录和展示文案撰写。
+                    在项目中主要参与整体逻辑梳理、HTML Log 编写以及最终展示材料整理。
+                </p>
+            </div>
+
+            <div class="team-card">
+                <h4>任靖霞</h4>
+                <p>
+                    负责三维模型筛选与结构设计，参与小猫、鱼、底座等外观元素的模型处理和打印准备，
+                    并协助完成实物装配。
+                </p>
+            </div>
+
+            <div class="team-card">
+                <h4>张清怡</h4>
+                <p>
+                    负责硬件材料整理、传感器与舵机连接测试，参与 ESP32-CAM、TFT 显示屏、
+                    光电传感器和蜂鸣器的调试。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="design-log">
+        <h2>Design Log：设计迭代记录</h2>
+
+        <p>
+            本部分按照“周六上午、周六下午、周日早晨”的时间线记录我们的设计过程。
+            这个项目并不是一开始就确定为最终形态，而是在材料、时间和展示效果之间不断取舍后形成的。
+        </p>
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <h3>周六上午：确定主题与交互逻辑</h3>
+                <p>
+                    我们最开始讨论了多个方向，例如桌面陪伴装置、光控互动装置和专注提醒装置。
+                    最终选择“防摸鱼”这个主题，是因为它与学生日常学习场景非常贴近，
+                    而且容易通过动作、声音和屏幕形成直观展示。
+                </p>
+                <p>
+                    在创意表达上，我们没有采用单纯的“手机报警器”，而是设计了“小猫守鱼”的场景。
+                    手机被拿走时，小猫就会敲桌提醒，形成“全世界只有喵可以摸鱼”的趣味表达。
+                </p>
+            </div>
+
+            <div class="timeline-item">
+                <h3>周六下午：搜索模型、准备硬件与调整方案</h3>
+                <p>
+                    我们开始在拓竹软件中搜索猫、鱼、可动手臂、摆臂等模型，希望找到适合改装的结构。
+                    理想模型需要满足：猫爪可以独立运动，身体或底座能容纳舵机，整体外观能够贴合“摸鱼”主题。
+                </p>
+                <p>
+                    同时，我们整理了硬件材料，包括 ESP32-CAM、TFT 显示屏、SG90 舵机、
+                    E18-D80NK 光电传感器、蜂鸣器、降压模块和杜邦线等。
+                    经过讨论后，我们决定放弃 SD 卡存储功能，保留 TFT 屏幕，因为巡回打分时屏幕反馈更加直观。
+                </p>
+
+                <div class="photo-card">
+                    <img src="images/model-design.jpg" alt="3D模型与切片界面">
+                    <p>
+                        图1：在拓竹软件中整理小猫、鱼、底座等模型，准备进行3D打印和结构组合。
+                    </p>
+                </div>
+            </div>
+
+            <div class="timeline-item">
+                <h3>周日早晨：结构装配与功能调试</h3>
+                <p>
+                    在模型和硬件基本确定后，我们开始考虑舵机、传感器、显示屏和蜂鸣器的位置。
+                    舵机负责带动猫爪摆动，光电传感器负责判断手机是否离开指定区域，
+                    TFT 屏幕负责显示“专注中”和“禁止摸鱼”等状态。
+                </p>
+                <p>
+                    调试过程中，我们发现舵机转动时可能会影响供电稳定，因此计划使用降压模块提供稳定 5V 电源。
+                    同时，为了让作品不像临时拼接的实验板，我们尽量把导线和模块收纳在底座内部。
+                </p>
+
+                <div class="photo-card">
+                    <img src="images/hardware-test.jpg" alt="硬件材料与调试现场">
+                    <p>
+                        图2：项目硬件材料整理，包括舵机、光电传感器、TFT屏幕、降压模块和连接线等。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="tech">
+        <h2>Tech Stack & Code：技术栈与代码逻辑</h2>
+
+        <h3>硬件清单</h3>
+        <table class="table">
+            <tr>
+                <th>类别</th>
+                <th>材料名称</th>
+                <th>作用</th>
+            </tr>
+            <tr>
+                <td>主控</td>
+                <td>ESP32-CAM</td>
+                <td>作为核心控制板，负责读取传感器并控制屏幕、舵机和蜂鸣器。</td>
+            </tr>
+            <tr>
+                <td>传感器</td>
+                <td>E18-D80NK 漫反射光电传感器</td>
+                <td>检测手机是否放在指定区域。</td>
+            </tr>
+            <tr>
+                <td>执行器</td>
+                <td>SG90 舵机</td>
+                <td>带动小猫手臂摆动，实现猫爪敲桌提醒。</td>
+            </tr>
+            <tr>
+                <td>显示模块</td>
+                <td>128×160 TFT 显示屏</td>
+                <td>显示专注状态和警告提示。</td>
+            </tr>
+            <tr>
+                <td>提醒模块</td>
+                <td>蜂鸣器</td>
+                <td>检测到手机离开时发出声音提醒。</td>
+            </tr>
+            <tr>
+                <td>电源模块</td>
+                <td>降压模块</td>
+                <td>提供相对稳定的 5V 电源，降低舵机动作导致主控重启的风险。</td>
+            </tr>
+            <tr>
+                <td>结构部分</td>
+                <td>3D打印小猫、鱼和底座</td>
+                <td>形成完整外观，使装置更符合“摸鱼猫”的主题。</td>
+            </tr>
+        </table>
+
+        <h3>软件与制作工具</h3>
+        <p>
+            项目软件部分主要使用 Arduino IDE 编写 ESP32 程序，使用拓竹相关软件进行3D打印模型切片，
+            使用 HTML 和 CSS 编写线上日志网页，并通过 Git / Gitee 进行项目文件管理和提交。
+        </p>
+
+        <h3>核心交互逻辑</h3>
+        <p>
+            装置运行后，光电传感器持续检测手机区域。当手机在位时，屏幕显示“专注中”，小猫保持安静；
+            当手机被拿走时，系统进入警告状态，屏幕显示“禁止摸鱼”，蜂鸣器响起，舵机带动猫爪摆动或敲击桌面。
+        </p>
+
+        <div class="code-box">
+<pre>// 核心逻辑伪代码
+
+初始化 TFT 显示屏
+初始化光电传感器
+初始化 SG90 舵机
+初始化蜂鸣器
+
+循环执行：
+    读取光电传感器状态
+
+    如果检测到手机在放置区：
+        屏幕显示“专注中”
+        蜂鸣器关闭
+        舵机保持初始角度
+
+    否则：
+        屏幕显示“禁止摸鱼！”
+        蜂鸣器发出提醒
+        舵机带动猫爪摆动
+        延时后恢复检测</pre>
+        </div>
+
+        <h3>网页日志说明</h3>
+        <p>
+            本页面使用 HTML 搭建基本结构，使用 CSS 完成页面美化，包括导航栏、项目简介卡片、
+            时间线、图片展示、硬件表格和反思记录等内容。它不仅是项目展示页面，
+            也是我个人参与期末项目过程的记录。
+        </p>
+    </section>
+
+    <section id="reflection">
+        <h2>Reflections：问题与反思</h2>
+
+        <div class="reflection-box">
+            <h3>问题一：功能过多会影响稳定性</h3>
+            <p>
+                最初我们希望同时实现拍照、SD 卡存储、屏幕显示、舵机动作和蜂鸣器提醒。
+                但在整理引脚和调试难度时，我们发现如果强行加入所有功能，可能会导致引脚不够、
+                代码复杂、调试困难，最终影响现场展示。
+            </p>
+            <p>
+                因此我们选择做减法，放弃不容易现场展示的 SD 卡存储功能，保留 TFT 屏幕。
+                这样评委可以直接看到屏幕状态变化，也更容易理解作品逻辑。
+            </p>
+        </div>
+
+        <div class="reflection-box">
+            <h3>问题二：舵机动作会影响供电</h3>
+            <p>
+                舵机转动时瞬时电流较大，如果直接与主控共用不稳定电源，可能导致 ESP32-CAM 重启。
+                这个问题提醒我们，硬件项目并不是只要代码正确就一定能稳定运行，供电和接线同样重要。
+            </p>
+            <p>
+                我们的解决方法是使用降压模块提供稳定的 5V 电源，并注意让主控、舵机和传感器共地，
+                从而提高系统稳定性。
+            </p>
+        </div>
+
+        <div class="reflection-box">
+            <h3>问题三：外观和走线影响作品完成度</h3>
+            <p>
+                如果所有模块和导线都暴露在外，作品就会更像临时拼接的实验装置。
+                但我们的主题是“小猫防摸鱼”，因此外观需要尽量完整、有趣。
+            </p>
+            <p>
+                通过3D打印小猫、鱼和底座，我们可以把硬件功能包装在一个故事化的外观中，
+                让装置从“能运行”进一步变成“能被理解、能被记住”的作品。
+            </p>
+        </div>
+
+        <h3>个人收获</h3>
+        <p>
+            通过这次期末创客项目，我更加理解了“从代码到实物”的含义。
+            它并不只是写出程序，也包括创意构思、硬件选型、结构设计、供电稳定、网页记录和团队协作。
+        </p>
+        <p>
+            在制作过程中，我们不断在“想要实现的功能”和“实际能稳定完成的功能”之间做取舍。
+            这让我意识到，一个好的创客项目不一定是功能最多的项目，而是能够清楚表达创意、
+            稳定运行，并让观众一眼理解它在做什么的项目。
+        </p>
+    </section>
+
+    <footer>
+        <p>© 2026 熊思瑶 HTML Log | 期末创客项目：《全世界只有喵可以摸鱼》</p>
+    </footer>
+</body>
+</html>

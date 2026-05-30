@@ -2,52 +2,117 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 04 | 创客工艺基础：焊接电路实践</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a >
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 04</h1>
+        <p class="subtitle">硬件物理连接基础与标准锡焊实践</p >
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
+        <h3>🖤 实践背景与工具准备 (Tool & Material Prep)</h3>
+        <p class="intro-text">
+            本周课程正式进入硬件操作环节。相较于软件编程的抽象逻辑，焊接要求我们在物理世界中建立稳定、可靠的电气连接。在正式动手操作前，熟悉并掌握标准的焊接工具与规范，是确保后续底层硬件开发顺利进行的基础。
+        </p >
+        
         <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+            <p><strong>🛠️ 装备清单：</strong> 恒温电烙铁、焊锡丝、松香/助焊剂、耐高温海绵、偏口钳，以及本次实践的核心载体：万用孔板（洞洞板）、金属膜电阻和单排针。</p >
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
+        <h3>⛓️ 标准焊接五步法 (The Standard Process)</h3>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="step-title">Step 01 / 准备 (Preparation)</div>
+                <p>在高温海绵上清理烙铁头，确保表面无氧化层。将待焊元件按要求插入孔位，准备好焊锡丝。</p >
+            </div>
+            <div class="timeline-item">
+                <div class="step-title">Step 02 / 预热 (Heating)</div>
+                <p>将烙铁头同时接触焊盘和元件引脚，预热约 1-2 秒，确保金属表面温度足以熔化焊锡。</p >
+            </div>
+            <div class="timeline-item">
+                <div class="step-title">Step 03 / 送锡 (Adding Solder)</div>
+                <p>从烙铁头的对侧将焊锡丝送入焊点，待焊锡熔化并均匀包裹住引脚与焊盘。</p >
+            </div>
+            <div class="timeline-item">
+                <div class="step-title">Step 04 / 移丝 (Removing Solder)</div>
+                <p>观察融锡量，当焊锡铺展成合适的锥形时，迅速撤走焊锡丝。</p >
+            </div>
+            <div class="timeline-item">
+                <div class="step-title">Step 05 / 移铁 (Removing Iron)</div>
+                <p>顺着引脚方向以 45 度角迅速移开烙铁，保持元件绝对静止，等待其自然冷却固化。</p >
+            </div>
+        </div>
 
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
+        <h3>🔬 核心实操记录 (Practice Logs)</h3>
+        <p class="intro-text">本次实操按难度递进分为三个阶段，每个阶段都针对特定的硬件组装需求进行了定向训练。</p >
+
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="step-title">Task 01 / 基础定点填孔（直接焊圆球）</div>
+                <p><strong>操作过程：</strong> 不加入任何元件，直接在洞洞板的独立孔位上进行上锡练习。通过控制融锡量，尝试将平面的焊盘堆叠成饱满的圆球状将孔洞完全封死。</p >
+                <p><strong>总结反思：</strong> 这个看似简单的步骤主要是为了建立“手感”。初期非常容易因为送锡过多导致溢出，或者预热不足导致锡液无法完美附着。熟练后，能明显增强双手配合的稳定性以及对烙铁热量分布的感知。</p >
+            </div>
+            <div class="timeline-item">
+                <div class="step-title">Task 02 / 电阻焊接（先折后直固定法）</div>
+                <p><strong>操作过程：</strong> 按照老师强调的规范流程：首先将电阻引脚穿过孔位，随后将其中一端的引脚紧贴板面掰弯 90 度，利用物理形变将元件固定；接着，对另一端依然垂直的引脚进行标准焊接；最后，将弯折的那根引脚重新捋直，完成第二个焊点的焊接与剪脚。</p >
+                <p><strong>总结反思：</strong> 这种“先折固定、再焊、后捋直”的工序逻辑非常严谨。它完美解决了单手持烙铁、单手送锡时，元件容易掉落或受热移位的问题，大幅提升了焊接效率和元器件贴板的平整度。</p >
+            </div>
+            <div class="timeline-item">
+                <div class="step-title">Task 03 / 排针预置（为后续 ESP32 开发做准备）</div>
+                <p><strong>操作过程：</strong> 为后续接入 ESP32 单片机做基础准备，在洞洞板上焊接连排的单排针。操作时的核心要求是确保排针整体与板面保持绝对的 90 度垂直。</p >
+                <p><strong>总结反思：</strong> 排针底座的塑料件不耐高温，且金属针脚较粗、散热快。我的经验是：先点焊固定首尾两端的针脚，调整确认整排垂直无倾斜后，再依次快速补齐中间的焊点，这样能有效避免排针焊歪的尴尬情况。</p >
+            </div>
+        </div>
+
+        <h3>📸 实践现场 (Media Records)</h3>
         <div class="media-grid">
             <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+                <img src="../assets/week04_board.jpg" alt="定点填孔练习">
+                <div class="caption">✧ TASK 1: 基础定点填孔练习 ✧</div>
             </div>
             <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+                <img src="../assets/week04_resistor.jpg" alt="电阻弯脚固定法">
+                <div class="caption">✧ TASK 2: 电阻“先折后直”规范化焊接 ✧</div>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/week04_header.jpg" alt="排针垂直焊接">
+                <div class="caption">✧ TASK 3: ESP32 排针预置准备 ✧</div>
+            </div>
+            <div class="media-item">
+                <img src="../assets/week04_final.jpg" alt="整体成品展示">
+                <div class="caption">✧ FINAL: 整体焊接成品展示 ✧</div>
+            </div>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+        <h3>🚧 困难排查与修复 (Difficulties & Troubleshooting)</h3>
+        <ul class="cmd-list">
+            <li><code>Bug 01: 焊点呈不规则拉尖，拒收焊锡。</code><br>原因：烙铁头氧化或预热时间不足。修复：在海绵上清理烙铁头重新镀锡，严格执行2秒预热规范。</li>
+            <li><code>Bug 02: 锡桥（相邻的两个焊点发生短路连锡）。</code><br>原因：送锡量超标或引脚间距过小。修复：稍微涂抹助焊剂，用烙铁尖从两焊点中间快速划过，或借助吸锡线清理冗余焊锡。</li>
+            <li><code>Bug 03: 焊点表面发乌、呈现豆腐渣质感（冷焊）。</code><br>原因：在焊锡冷却固化阶段，引脚发生了轻微晃动。修复：重新加热熔化该焊点，并在移开烙铁后屏息保持元件绝对静止。</li>
+        </ul>
+
+        <h3>🏆 质量评价 (Quality Evaluation)</h3>
+        <p class="reflection-box">
+            <strong>综合评分：A-</strong><br>
+            整体来看，后半段的大部分焊点已能达到标准的“锥形”外观，表面具有金属光泽，润湿角适中，排针部分也基本保证了垂直对齐。但在初期尝试电阻焊接时，仍有少部分焊点出现了锡量偏多或轻微拉尖的现象。手部稳定性和最佳撤锡时机的把控，仍需通过后续的项目实操进行持续强化。
+        </p >
+
+        <h3>🤖 AI 助教：项目构思探讨 (AI Creative Concept)</h3>
+        <div class="reflection-box reflection-content">
+            <div class="status-title" style="margin-bottom: 15px;">Concept: 智能阻抗辅助检测平台 ✦</div>
+            <p><strong>AI 构思引入：</strong> 结合本次焊接质检的痛点，我向 AI 提出需求，构思了一个辅助验证电气连接可靠性的硬件工具项目。</p >
+            <div class="question-quote">
+                “利用 ESP32 的 ADC（模拟数字转换）引脚，设计一个‘焊点健康度实时监测仪’：通过两根探针接触待测焊点两端，单片机会读取微小的阻抗变化。当系统检测到阻抗极低（代表无虚焊、结合完美）时，外接的 LED 亮起绿灯确认；若阻抗波动或异常偏高（疑似冷焊或虚焊），则触发红色警示灯及蜂鸣器。”
+            </div>
+            <p><strong>探讨总结：</strong> 这个方案不仅是一个有趣的课堂拓展项目，更是一个具有实际应用价值的自检工具。它能将肉眼难以分辨的内部电气连接质量，转化为直观的数字信号和视觉反馈，非常契合我们这门课“软硬结合”的核心思想。</p >
         </div>
     </main>
 </div>

@@ -2,53 +2,194 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 05 | 嵌入式开发：环境配置与底层时序拯救</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 05 专属：极客仪表盘排版 ====== */
+        
+        /* 1. 任务卡片网格 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .task-card {
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            padding: 25px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 5px 5px 0px #E5E5E5;
+            transition: all 0.3s ease;
+        }
+        .task-card:hover {
+            box-shadow: 6px 6px 0px #111111;
+            transform: translateY(-3px);
+        }
+        .task-num {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 5rem;
+            font-weight: 900;
+            color: rgba(0,0,0,0.04);
+            font-family: 'Georgia', serif;
+            line-height: 1;
+            pointer-events: none;
+        }
+        .task-title {
+            font-weight: 900;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #111111;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* 2. 黑底故障抢险面板 */
+        .incident-board {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 35px;
+            border-radius: 12px;
+            margin: 40px 0;
+            box-shadow: 8px 8px 0px #D0D0D0;
+            position: relative;
+        }
+        .incident-board::before {
+            content: "CRITICAL ERROR & FIX";
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: #666666;
+            font-family: monospace;
+        }
+        .incident-title {
+            color: #FFFFFF;
+            font-size: 1.4rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #555555;
+            padding-bottom: 15px;
+        }
+        .fix-highlight {
+            background: #FFFFFF;
+            color: #111111;
+            padding: 2px 6px;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        /* 3. 视频专属按钮 */
+        .video-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', serif;
+            font-weight: 900;
+            color: #FFFFFF; 
+            font-size: 1.1rem;
+            text-decoration: none;
+            background-color: #111111; 
+            border: 2px solid #111111;
+            padding: 12px 35px;
+            border-radius: 50px; 
+            box-shadow: 6px 6px 0px #E5E5E5; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            margin-top: 20px;
+        }
+        .video-btn:hover {
+            background-color: #FFFFFF;
+            color: #111111;
+            box-shadow: 6px 6px 0px #111111; 
+            transform: translate(-2px, -2px);
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a >
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 05</h1>
+        <p class="subtitle">打破软硬结界：ESP32 编译环境搭建与底层逻辑抢救</p >
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+        <h3>🖤 核心目标 (Mission Objective)</h3>
+        <p class="intro-text">
+            本周正式从纯物理的电路拼接跨入微控制器（MCU）的编程领域。核心任务是搭建 Arduino IDE 编译环境，跑通 ESP32 S2/Mini 的底层协议，并通过一个经典的 Blink（点灯）程序，验证从代码逻辑到硬件高低电平转换的完整闭环。
+        </p >
+
+        <h3>⛓️ 部署协议 (Deployment Protocol)</h3>
+        <div class="dashboard-grid">
+            <div class="task-card">
+                <div class="task-num">01</div>
+                <div class="task-title">环境配置</div>
+                <p>在 Arduino IDE 首选项中注入附加开发板网址，并在管理器中部署 ESP32 核心支持包，建立编译基础。</p >
+            </div>
+            <div class="task-card">
+                <div class="task-num">02</div>
+                <div class="task-title">主板挂载</div>
+                <p>使用 Type-C 数据线将 ESP32 接入 PC，精准匹配开发板型号（S2/Mini）并锁定通信 COM 端口。</p >
+            </div>
+            <div class="task-card">
+                <div class="task-num">03</div>
+                <div class="task-title">逻辑注入</div>
+                <p>编写 Blink 程序：配置目标引脚为 <code>OUTPUT</code>，利用 <code>digitalWrite()</code> 和 <code>delay()</code> 控制时序跳变。</p >
+            </div>
+            <div class="task-card">
+                <div class="task-num">04</div>
+                <div class="task-title">编译与下发</div>
+                <p>验证 C++ 代码语法，进入 Download 模式，将编译生成的二进制固件（.bin）通过串口烧录至 Flash。</p >
+            </div>
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
-
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
+        <h3>💻 逻辑构建验证 (Software & Code Snapshot)</h3>
         <div class="media-grid">
             <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+                <img src="../assets/week05_ide.jpg" alt="IDE环境配置与库安装">
+                <div class="caption">✧ 软件层：Arduino 编译环境与端口就绪 ✧</div>
             </div>
             <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+                <img src="../assets/week05_code.jpg" alt="Blink 代码实现">
+                <div class="caption">✧ 逻辑层：Blink 核心时序控制代码编写 ✧</div>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <h3>🚨 异常处理与底层反思 (Incident Report)</h3>
+        <div class="incident-board">
+            <h4 class="incident-title">⚠️ 史诗级翻车：实体 BOOT 键物理脱落</h4>
+            <p><strong>[故障现象]</strong> 在准备进入下载模式时，由于受力不均，ESP32 主板上的 BOOT 贴片按键直接脱落。主控失去下载触发开关，面临“变砖”风险。</p >
+            <p><strong>[极客自救]</strong> 抛开表象看底层：查阅引脚原理图确认，BOOT 键的本质仅仅是在复位瞬间将 <span class="fix-highlight">GPIO 0</span> 引脚拉低。于是我果断将 ESP32 插入面包板，取一根杜邦线一头接 <code>GND</code>，一头接 <code>GPIO 0</code>。</p >
+            <p><strong>[最终结果]</strong> 在重新上电的瞬间，通过物理飞线完美模拟了低电平信号，成功骗过主控芯片，强制触发 Download 模式并顺利完成了程序烧录！这次意外反而让我彻底理解了物理硬件背后的 0/1 逻辑本质。</p >
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+        <h3>📸 硬件抢修现场 (Hardware Visual Evidence)</h3>
+        <div class="media-grid">
+            <div class="media-item">
+                < img src="../assets/week05_broken.jpg" alt="脱落的BOOT按键">
+                <div class="caption">✧ 案发现场：按键物理脱落 ✧</div>
+            </div>
+            <div class="media-item">
+                < img src="../assets/week05_fix.jpg" alt="面包板飞线抢救">
+                <div class="caption">✧ 物理破解：杜邦线直连 GPIO 0 强制烧录 ✧</div>
+            </div>
         </div>
+
+        <h3>🎥 最终实况演示 (Output Terminal)</h3>
+        <p class="intro-text" style="border:none; padding-bottom: 0;">
+            经历物理抢修后，代码指令已成功接管硬件。LED 严格按照设定的 <code>delay</code> 时序在物理世界中闪烁。完整运行过程请查看下方影像记录。
+        </p >
+        <div style="text-align: center; margin-bottom: 50px;">
+            <a href="https://www.bilibili.com/video/BVxxxxxxxxx" target="_blank" class="video-btn">
+                ▶ 载入 BiliBili 实况记录
+            </a >
+        </div>
+
     </main>
 </div>
 </body>
