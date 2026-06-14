@@ -2,53 +2,233 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 08 | 硬件驱动核心：TP4056 锂电池充电系统设计</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 08 专属：Data-Sheet 规格书排版 ====== */
+        
+        /* 芯片手册风格数据表 */
+        .datasheet-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+            font-size: 0.95rem;
+            background: #FFFFFF;
+        }
+        .datasheet-table th, .datasheet-table td {
+            border-bottom: 1px solid #E5E5E5;
+            padding: 12px 15px;
+            text-align: left;
+        }
+        .datasheet-table th {
+            border-top: 3px solid #111111;
+            border-bottom: 2px solid #111111;
+            font-weight: bold;
+            color: #111111;
+            letter-spacing: 1px;
+        }
+        .datasheet-table tr:hover {
+            background: #FAFAFA;
+        }
+        .pin-num {
+            font-family: monospace;
+            font-weight: bold;
+            background: #111111;
+            color: #FFFFFF;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        /* 硬件生产核对清单 (Checklist) */
+        .checklist-board {
+            border: 2px solid #111111;
+            border-radius: 8px;
+            padding: 30px;
+            margin: 30px 0;
+            background: #FFFFFF;
+            box-shadow: 6px 6px 0px #F0F0F0;
+        }
+        .checklist-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-top: 0;
+            border-bottom: 1px dashed #111111;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .check-box {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #111111;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-family: monospace;
+            background: #111111;
+            color: #FFFFFF;
+        }
+        .check-box::after { content: "✓"; }
+        .check-text {
+            color: #444444;
+            line-height: 1.6;
+        }
+        .check-text strong { color: #111111; }
+
+        /* 黑底技术反思面板 */
+        .tech-note {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 40px;
+            box-shadow: 6px 6px 0px #D0D0D0;
+        }
+        .tech-note h4 {
+            color: #FFFFFF;
+            font-family: 'Georgia', serif;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .tech-note p { color: #CCCCCC; margin-bottom: 0; }
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 08</h1>
+        <p class="subtitle">电源管理核心：基于 TP4056 的锂电池充电系统开发</p>
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+        <h3>🖤 课程日志 </h3>
+        <p class="intro-text">
+            本周的硬件任务具有极强的工业实用性：复刻并设计一款基于 TP4056 芯片的锂电池充电管理板。在此过程中，不仅需要完成从原理图到 PCB 的绘制闭环，更核心的要求是培养“阅读底层 Datasheet（数据手册）”的工程师思维，理解外围电容、电阻对电源信号的滤波与限流作用。
+        </p>
+
+        <h3>🔬 核心芯片解析：TP4056 管脚定义与外围计算</h3>
+        <p>通过查阅立创商城的 C16581 数据手册，我梳理了这颗带有底部散热焊盘的 ESOP8 封装芯片的核心功能逻辑。以下为我对该 PMIC 的管脚功能及阻容选型的分析重构：</p>
+        
+        <table class="datasheet-table">
+            <thead>
+                <tr>
+                    <th width="10%">Pin</th>
+                    <th width="15%">Name</th>
+                    <th width="75%">Function & Component Analysis (功能与外围分析)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="pin-num">1</span></td>
+                    <td>TEMP</td>
+                    <td><strong>电池温度检测输入。</strong>典型应用中若不使用温度检测功能，需将其接地（GND），否则芯片会处于挂起状态。</td>
+                </tr>
+                <tr>
+                    <td><span class="pin-num">2</span></td>
+                    <td>PROG</td>
+                    <td><strong>恒流充电电流设置端。</strong>核心限流管脚。通过连接至地的电阻（$R_{PROG}$）来设定充电电流。公式为 $I_{BAT} = 1200 / R_{PROG}$。本次设计选用了 1.2kΩ 的电阻，计算得出充电电流约为 1A，达到最高效充电状态。</td>
+                </tr>
+                <tr>
+                    <td><span class="pin-num">3</span></td>
+                    <td>GND</td>
+                    <td><strong>电源地。</strong></td>
+                </tr>
+                <tr>
+                    <td><span class="pin-num">4</span></td>
+                    <td>VCC</td>
+                    <td><strong>正输入电源电压。</strong>提供 5V 输入。外围接入 10uF 和 100nF 并联电容，大电容用于大容量储能和平滑电压波动，小电容利用其低 ESR 特性滤除高频杂波干扰。</td>
+                </tr>
+                <tr>
+                    <td><span class="pin-num">5</span></td>
+                    <td>BAT</td>
+                    <td><strong>电池连接端。</strong>连接单节锂电池的正极，提供恒流/恒压充电。同样并联了储能与滤波电容组以稳定输出。</td>
+                </tr>
+                <tr>
+                    <td><span class="pin-num">6/7</span></td>
+                    <td>STDBY/CHRG</td>
+                    <td><strong>充电状态指示端。</strong>内部为漏极开路输出。外接发光二极管及限流电阻。充电时 CHRG（红灯）拉低点亮，充满时 STDBY（绿灯）拉低点亮。这里使用了 2kΩ 和 10kΩ 的贴片电阻控制 LED 亮度。</td>
+                </tr>
+                <tr>
+                    <td><span class="pin-num">8</span></td>
+                    <td>CE</td>
+                    <td><strong>芯片使能输入端。</strong>高电平正常工作，低电平进入停机模式。设计中将其直接接 VCC 保持常开。</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>⛓️ 制造规范核对清单</h3>
+        <p>在立创 EDA 的绘制过程中，我严格遵守了以下的工业打样规范标准：</p>
+        
+        <div class="checklist-board">
+            <h4 class="checklist-title">Standard Operating Procedure (SOP)</h4>
+            
+            <div class="checklist-item">
+                <div class="check-box"></div>
+                <div class="check-text"><strong>电气网络映射：</strong> 确认包含 MINI_USB-B 输入端与 XH2.54-2P 电池输出端的原理图无误，正确使用 BAT 标签进行网络链接，并顺利通过网络 ERC 检查。</div>
+            </div>
+            
+            <div class="checklist-item">
+                <div class="check-box"></div>
+                <div class="check-text"><strong>布局拓扑规划：</strong> 版面极其紧凑。严格遵循输入输出元件（USB 与 接线端子）置于板边的原则，边框层已切割为圆角矩形，四角留有 M3 固定螺丝孔（SCREW1~4）。</div>
+            </div>
+            
+            <div class="checklist-item">
+                <div class="check-box"></div>
+                <div class="check-text"><strong>载流与覆铜工艺：</strong> 为应对 1A 的充电大电流，对 VCC 网络进行了实线填充（铺铜/加宽）处理。全板执行全局铺铜，并将其网络属性关联至 GND，有效提升了散热能力和电磁屏蔽性能。</div>
+            </div>
+
+            <div class="checklist-item">
+                <div class="check-box"></div>
+                <div class="check-text"><strong>流片前置验证：</strong> 执行 DRC（设计规则检查），清理所有飞线与间距报错。最终从“制造”菜单成功导出符合工厂打样标准的 Gerber 制版文件。</div>
+            </div>
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
-
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
+        <h3>📸 工程档案 </h3>
         <div class="media-grid">
             <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+                <br><br>
+                <img src="../assets/week08_bom.png" alt="管脚与元件功能表">
+                <div class="caption">✧ PHASE 1: 理论解析——核心元器件 BOM 与管脚功能分析 ✧</div>
             </div>
             <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+                <img src="../assets/week08_schematic.png" alt="TP4056 充电电路原理图">
+                <div class="caption">✧ PHASE 2: 逻辑构建——恒流/恒压充电系统原理图 ✧</div>
+            </div>
+        </div>
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/week08_pcb.png" alt="圆角矩形 PCB 覆铜布局">
+                <div class="caption">✧ FINAL: 物理布线——严格布局与 GND 全局覆铜检视 ✧</div>
+            </div>
+            <div class="media-item">
+                <div style="height: 100%; border: 2px dashed #CCCCCC; border-radius: 8px; display:flex; align-items:center; justify-content:center; color:#999; font-family:monospace; min-height:200px;">
+                    [ Gerber Exported & Ready for Fabrication ]
+                 </div>
+                <div class="caption">✧ OUPUT: Gerber 制造文件生成 ✧</div>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <h3>🧠 工程反思 </h3>
+        <div class="tech-note">
+            <h4>💡 线性稳压的“隐形代价”：热管理</h4>
+            <p>
+                在进行 TP4056 选型时，老师特别强调了要选择带“散热底盘”的封装（ESOP8 而非普通 SOP8）。在查阅数据手册并完成绘制后，我彻底理解了原因：TP4056 是一款<strong>线性</strong>充电芯片。当输入 5V 且电池电压为 3.7V、充电电流为 1A 时，多余的 1.3V 压降会直接转化为热能（P = 1.3V × 1A = 1.3W）耗散在芯片上。<br><br>
+                如果不采用带有散热焊盘的封装，并在 PCB 上将该焊盘与大面积的 GND 覆铜相连进行散热，芯片会迅速因过热而触发内置的温度保护，强制降低充电电流。这让我深刻认识到：在功率硬件设计中，电气联通仅仅是第一步，<strong>“热管理能力”才是决定系统能否稳定发挥性能的决定性瓶颈。</strong>
+            </p>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
-        </div>
     </main>
 </div>
 </body>

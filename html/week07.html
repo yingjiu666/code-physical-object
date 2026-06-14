@@ -2,53 +2,217 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 07 | 电子工程进阶：PCB 原理图与布线设计</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 07 专属：EDA 蓝图网格排版 ====== */
+        
+        /* 模拟 CAD/EDA 软件的网格工作区 */
+        .blueprint-wrapper {
+            background-color: #FAFAFA;
+            background-image: 
+                linear-gradient(#EAEAEA 1px, transparent 1px), 
+                linear-gradient(90deg, #EAEAEA 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 2px solid #111111;
+            border-radius: 12px;
+            padding: 35px 30px;
+            margin: 30px 0;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+        }
+
+        /* 模块化数据卡片 */
+        .eda-module {
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            margin-bottom: 25px;
+            padding: 20px 25px;
+            position: relative;
+            box-shadow: 4px 4px 0px #111111;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        .eda-module:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px #111111;
+        }
+        
+        /* 模块左侧的“高亮”标识线 */
+        .eda-module::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: #111111;
+        }
+
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #CCCCCC;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .module-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #111111;
+            margin: 0;
+            letter-spacing: 1px;
+        }
+        .module-tag {
+            background: #111111;
+            color: #FFFFFF;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            letter-spacing: 1px;
+            font-family: monospace;
+        }
+        .module-content {
+            font-size: 0.95rem;
+            color: #444444;
+            line-height: 1.8;
+            text-align: justify;
+        }
+
+        /* 黑底工程警报/规范框 */
+        .spec-board {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 25px 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+            box-shadow: 6px 6px 0px #D0D0D0;
+        }
+        .spec-board h4 {
+            color: #FFFFFF;
+            font-family: 'Georgia', serif;
+            border-bottom: 1px solid #444;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        .spec-list {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        .spec-list li {
+            margin-bottom: 10px;
+            padding-left: 15px;
+            position: relative;
+            color: #DDDDDD;
+            font-size: 0.95rem;
+        }
+        .spec-list li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: #FFFFFF;
+            font-weight: bold;
+            font-family: monospace;
+        }
+        .highlight-param {
+            background: #FFFFFF;
+            color: #111111;
+            padding: 1px 5px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            border-radius: 2px;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 07</h1>
+        <p class="subtitle">电子骨骼重塑：基于立创 EDA 的校庆流水灯 PCB 设计</p>
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+        <h3>🖤 研发背景 </h3>
+        <p class="intro-text">
+            此前我们通过面包板和飞线验证了电路逻辑，但这在工程上缺乏稳定性和量产可能。印刷电路板（PCB）作为电子元器件的承载体，是电子设备的核心部件。本周的任务是使用国产工具立创 EDA ，结合西南交通大学130周年校庆元素，设计一款包含“SWJTU”丝印与流水灯矩阵的极简电子纪念徽章。
+        </p>
+
+        <h3>⛓️ 电路逻辑与物理布线 </h3>
+        
+        <div class="blueprint-wrapper">
+            
+            <div class="eda-module">
+                <div class="module-header">
+                    <h4 class="module-title">PHASE 1: 原理图绘制 </h4>
+                    <span class="module-tag">SCHEMATIC.SCHDOC</span>
+                </div>
+                <div class="module-content">
+                    原理图是整个硬件设计的基石。我查阅了元器件的封装焊盘信息，利用晶体管（Q1, Q2, Q3）和电容（C1, C2, C3）构成了经典的多谐振荡器电路。在电源管理端，配置了 CR2032 3V 纽扣电池  以及防浪涌的限流电阻，确保 18 颗 LED 能够稳定交替闪烁。整个绘制过程严格遵循了流向清晰、连线不重叠的规范。
+                </div>
+            </div>
+
+            <div class="eda-module">
+                <div class="module-header">
+                    <h4 class="module-title">PHASE 2: 空间布局</h4>
+                    <span class="module-tag">PCB.PCBDOC</span>
+                </div>
+                <div class="module-content">
+                    将原理图网表导入 PCB 环境后，首先面临的是空间规划。布局的整体要求是整齐美观、对称且元器件密度平均。为了契合徽章的外观，我将 LED 沿边缘环形阵列，中心区域集中放置电阻与晶体管。遵循了“就近原则”以缩短信号路径 ，并在底层（Bottom Layer）放置了电池扣以维持正面的极简外观。
+                </div>
+            </div>
+
+            <div class="eda-module">
+                <div class="module-header">
+                    <h4 class="module-title">PHASE 3: 走线规则与 DRC</h4>
+                    <span class="module-tag">DESIGN_RULES</span>
+                </div>
+                <div class="module-content">
+                    布线是权衡电气性能与制造工艺的过程。针对供电与信号，我查阅了载流表格：对于小信号 LED 线路，线宽设定在 0.2mm (8mil) 左右；而主电源回路则适当加粗 。在整个走线过程中，严格避免了 90 度直角，所有拐弯处均采用 45° 或圆弧过渡，以减少高频信号的辐射干扰。最后运行了 DRC（设计规则检查）以排除短路与开路风险。
+                </div>
+            </div>
+
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
-
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
+        <h3>📸 工程档案 </h3>
+        
         <div class="media-grid">
             <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+                <br><br>
+                <img src="../assets/week07_schematic.png" alt="爱心流水灯原理图">
+                <div class="caption">✧ LAYER 0: 逻辑层——多谐振荡器原理图绘制 ✧</div>
             </div>
             <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+                <img src="../assets/week07_routing.png" alt="PCB 顶层与底层布线">
+                <div class="caption">✧ LAYER 1: 物理层——Top/Bottom 严格 45° 铺线与过孔 ✧</div>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/week07_bottom_route.png" alt="PCB 底层网络布线">
+                <div class="caption">✧ LAYER 2: 信号层——底层（Blue）网络走线检视 ✧</div>
+            </div>
+            <div class="media-item">
+                <img src="../assets/week07_3d.png" alt="PCB 3D 渲染图">
+                <div class="caption">✧ LAYER 3: 渲染层——3D 实物预览与“SWJTU”极简丝印 ✧</div>
+            </div>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+        <h3>🧠 工程反思 </h3>
+        
+        <div class="spec-board">
+            <h4>💡 从“接线”到“布线”的思维跨越</h4>
+            <ul class="spec-list">
+                <li><strong>封装意识：</strong> 在画原理图时，电阻只是一个符号；但在 PCB 里，必须明确它是直插式（DIP）还是贴片式（SMD）。本次设计选用了直插式元件，其过孔焊盘对新手焊接更为友好，同时能提供更好的机械强度 。</li>
+                <li><strong>丝印的视觉张力：</strong> 在完成电气连接后，我在空余覆铜区加上了“SWJTU”的丝印。这让我意识到，PCB 不仅是冷冰冰的电路板，通过合理的阻焊层与丝印层（Silk Screen）设计，它本身就能成为一件兼具功能与美感的科技艺术品。</li>
+                <li><strong>规则即生命线：</strong> 第一次运行 DRC 检查时报了一堆线距过近的警告。这提醒我，软件里的线只要不交叉就不会短路，但物理制造中存在公差。必须敬畏电气间隙规则，才能保证最终打样回来的板子不会报废。</li>
+            </ul>
         </div>
+
     </main>
 </div>
 </body>

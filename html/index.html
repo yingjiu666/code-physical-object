@@ -4,75 +4,248 @@
     <meta charset="UTF-8">
     <title>我的创客日志 | Home</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== 首页专属：机械舱门剥离 (Code-Peeling Hatch) 交互 ====== */
+        .concept-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 20px;
+            margin-bottom: 50px;
+        }
+        
+        /* 外部装甲容器 */
+        .hatch-card {
+            position: relative;
+            height: 340px;
+            border: 2px solid #111111;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 6px 6px 0px #111111;
+            cursor: crosshair; /* 极客十字准星 */
+            background: #111111; /* 底层为纯黑 */
+        }
+        .hatch-card:hover {
+            box-shadow: 8px 8px 0px #E5E5E5;
+        }
+
+        /* 顶部软件层：白色舱门 */
+        .hatch-door {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #FAFAFA;
+            z-index: 10;
+            transition: transform 0.6s cubic-bezier(0.77, 0, 0.17, 1);
+            display: flex; 
+            flex-direction: column;
+            border-bottom: 4px solid #111111;
+        }
+        /* 悬停时：舱门向上升起剥离 */
+        .hatch-card:hover .hatch-door {
+            transform: translateY(-100%);
+        }
+
+        /* 模拟代码编辑器头部 */
+        .hatch-header {
+            background: #E5E5E5;
+            padding: 8px 15px;
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #111111;
+        }
+        .h-dot { width: 10px; height: 10px; border-radius: 50%; background: #111111; margin-right: 6px; }
+        .h-title { margin-left: 10px; font-family: monospace; font-size: 0.85rem; font-weight: bold; color: #111111; }
+
+        /* 虚拟代码内容 */
+        .hatch-code {
+            padding: 25px 20px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #555555;
+            line-height: 1.6;
+            margin: 0;
+            white-space: pre-wrap;
+        }
+        .code-keyword { font-weight: bold; color: #111111; }
+        .code-comment { color: #888888; font-style: italic; }
+
+        /* 舱门底部的工业警示胶带 */
+        .hatch-door::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 12px;
+            background: repeating-linear-gradient(
+                45deg,
+                #111111,
+                #111111 10px,
+                #FAFAFA 10px,
+                #FAFAFA 20px
+            );
+        }
+
+        /* 底层物理层：纯黑真实文字 */
+        .hatch-core {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            padding: 35px 30px;
+            box-sizing: border-box;
+            color: #FFFFFF;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .core-tag {
+            font-family: monospace;
+            font-size: 0.75rem;
+            background: #FFFFFF;
+            color: #111111;
+            padding: 3px 8px;
+            border-radius: 2px;
+            align-self: flex-start;
+            margin-bottom: 15px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        .core-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.3rem;
+            font-weight: 900;
+            border-bottom: 1px solid #555555;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .core-text {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #CCCCCC;
+            text-align: justify;
+        }
+        .core-text strong {
+            color: #FFFFFF;
+            background: rgba(255,255,255,0.15);
+            padding: 0 4px;
+            border-radius: 2px;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
     <header>
         <h1>From code to the actual thing</h1>
-        <p class="subtitle">✧ 记录从零开始的创客与编程之旅 ✧</p >
+        <p class="subtitle">✧ 记录从零开始的创客与编程之旅 ✧</p>
     </header>
 
     <section>
-                   <h2>01 / 关于我 (About Me)</h2>
-    <div class="about-section">
-        <img src="../assets/people.jpg" alt="我的头像"> 
-        <div class="about-text">
-            <div class="bio-grid">
-                <div class="bio-item">
-                    <div class="bio-label">Name</div>
-                    <div class="bio-value">张清怡</div>
+        <h2>01 / 关于我 (About Me)</h2>
+        <div class="about-section">
+            <img src="../assets/people.jpg" alt="我的头像"> 
+            <div class="about-text">
+                <div class="bio-grid">
+                    <div class="bio-item">
+                        <div class="bio-label">Name</div>
+                        <div class="bio-value">张清怡</div>
+                    </div>
+                    <div class="bio-item">
+                        <div class="bio-label">Student ID</div>
+                        <div class="bio-value">2024112516</div>
+                    </div>
+                    <div class="bio-item">
+                        <div class="bio-label">Team</div>
+                        <div class="bio-value">计算机2024-01班</div>
+                    </div>
                 </div>
-                <div class="bio-item">
-                    <div class="bio-label">Student ID</div>
-                    <div class="bio-value">2024112516</div>
+                <div class="status-text">
+                    <span class="status-title">VISION ✦</span> 
+                    Bridging software logic with physical reality. <br>
+                    计算机科学与技术专业在读 / 创客与手作爱好者。拒绝纯粹的屏幕输出，致力于用代码驱动真实世界的物理运转。Maker 技能加载中...
                 </div>
-                <div class="bio-item">
-                    <div class="bio-label">Team</div>
-                    <div class="bio-value">计算机2024-01班</div>
-                </div>
-            </div>
-            <div class="status-text">
-                <span class="status-title">VISION ✦</span> 
-                Bridging software logic with physical reality. <br>
-                计算机科学与技术专业在读 / 创客与手作爱好者。拒绝纯粹的屏幕输出，致力于用代码驱动真实世界的物理运转。Maker 技能加载中...
             </div>
         </div>
-    </div>
-
-
-
     </section>
 
     <section>
-        <h2>02 / 学习过程 (17 Weeks Log)</h2>
-        <div class="log-grid">
-            <a href="week01.html " class="log-card">Week 01 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">Git与环境搭建</span></a >
-            <a href="week02.html" class="log-card">Week 02 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week03.html" class="log-card">Week 03 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week04.html" class="log-card">Week 04 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">焊接电路实践</span></a >
-            <a href="week05.html" class="log-card">Week 05 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">ESP32 环境配置与点灯闭环</span></a >
-            <a href="week06.html" class="log-card">Week 06 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week07.html" class="log-card">Week 07 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week08.html" class="log-card">Week 08 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
+        <h2>02 / 创客内核 (触碰代码！)</h2>
+        <div class="concept-grid">
             
-            <a href="midterm.html" class="log-card special">Midterm<br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">中期创客项目</span></a >
+            <div class="hatch-card">
+                <div class="hatch-door">
+                    <div class="hatch-header">
+                        <span class="h-dot"></span><span class="h-dot"></span><span class="h-dot"></span>
+                        <span class="h-title">virtual_maker.cpp</span>
+                    </div>
+                    <p class="hatch-code">
+<span class="code-keyword">void</span> be_a_maker() {
+  <span class="code-keyword">while</span> (screen_output == <span class="code-keyword">true</span>) {
+    stay_in_comfort_zone();
+  }
+}
+<br><br>
+<span class="code-comment">// [ ! ] SYSTEM HALTED.</span>
+<span class="code-comment">// [ > ] HOVER TO DEPLOY TO PHYSICAL WORLD.</span>
+                    </p>
+                </div>
+                <div class="hatch-core">
+                    <div class="core-tag">HW_DEPLOYED</div>
+                    <div class="core-title">什么是真正的创客？</div>
+                    <div class="core-text">
+                        作为一个计科专业的学生，以前总觉得敲出在屏幕里完美运行的代码就很厉害了。但这门课彻底改变了我的看法。说实话，创客就是一群<strong>不满足于“纯软件输出”</strong>的人。<br>
+                        我们想把虚拟的逻辑变成现实里能摸得着、能动的实体。它不仅仅是学会用电烙铁和 3D 打印机，更是一种硬核的工程态度：遇到 Bug 时，不再只盯着屏幕找语法错误，而是会直接上手排查电压、拔掉杜邦线重新飞线排障。
+                    </div>
+                </div>
+            </div>
 
-            <a href="week09.html" class="log-card">Week 09 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week10.html" class="log-card">Week 10 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week11.html" class="log-card">Week 11 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week12.html" class="log-card">Week 12 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week13.html" class="log-card">Week 13 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week14.html" class="log-card">Week 14 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week15.html" class="log-card">Week 15 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week16.html" class="log-card">Week 16 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">待更新...</span></a >
-            <a href="week17.html" class="log-card">Week 17 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">结课总结</span></a >
+            <div class="hatch-card">
+                <div class="hatch-door">
+                    <div class="hatch-header">
+                        <span class="h-dot"></span><span class="h-dot"></span><span class="h-dot"></span>
+                        <span class="h-title">design_thinking.cpp</span>
+                    </div>
+                    <p class="hatch-code">
+<span class="code-keyword">class</span> Design {
+<span class="code-keyword">public:</span>
+  <span class="code-keyword">void</span> add_feature() { features++; }
+  <span class="code-keyword">void</span> make_pretty() { render_ui(); }
+};
+<br><br>
+<span class="code-comment">// [ ! ] FATAL: HARDWARE OVERLOAD.</span>
+<span class="code-comment">// [ > ] HOVER TO UNLOCK REALITY.</span>
+                    </p>
+                </div>
+                <div class="hatch-core">
+                    <div class="core-tag">SYS_OPTIMIZED</div>
+                    <div class="core-title">设计思维的本质</div>
+                    <div class="core-text">
+                        一开始，我认为“设计”就是把模型做漂亮、把外壳画好看。但在经历了中期和期末项目的反复翻车后，我才明白，设计思维在硬件工程上其实是一门<strong>“做减法与妥协”的艺术</strong>。<br>
+                        在有限的算力、供电不稳的条件下，果断砍掉那些花哨但拖后腿的冗余模块（比如导致重启的舵机），只死磕最痛点的核心交互。不去追求功能的无限堆砌，而是在物理现实中找到那个最稳定的解。
+                    </div>
+                </div>
+            </div>
+
         </div>
     </section>
 
     <section>
-        <h2>03 / 期末大项目 (Final Project)</h2>
+        <h2>03 / 学习过程 (10 Weeks Log)</h2>
         <div class="log-grid">
-            <a href="final-project.html" class="log-card special" style="border-color: #D94F5C;">Final Project<br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">期末大作业展示区</span></a >
+            <a href="week01.html" class="log-card">Week 01 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">Git与环境搭建</span></a>
+            <a href="week02.html" class="log-card">Week 02 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">3D首饰与渲染</span></a>
+            <a href="week03.html" class="log-card">Week 03 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">3D打印初体验</span></a>
+            <a href="week04.html" class="log-card">Week 04 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">130周年校庆微缩文创</span></a>
+            <a href="week05.html" class="log-card">Week 05 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">焊接电路实践</span></a>
+            <a href="week06.html" class="log-card">Week 06 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">ESP32 环境与点灯闭环</span></a>
+            <a href="midterm.html" class="log-card special">Midterm<br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">中期创客项目</span></a>
+            <a href="week07.html" class="log-card">Week 07 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">PCB 原理图与布线</span></a>
+            <a href="week08.html" class="log-card">Week 08 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">TP4056 充电系统设计</span></a>
+            <a href="week09.html" class="log-card">Week 09 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">设计思维</span></a>
+            <a href="week10.html" class="log-card">Week 10 <br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">结课总结</span></a>
+        </div>
+    </section>
+
+    <section>
+        <h2>04 / 期末大项目 (Final Project)</h2>
+        <div class="log-grid">
+            <a href="final-project.html" class="log-card special" style="border-color: #D94F5C;">Final Project<br><span style="font-size: 0.8rem; font-family: sans-serif; font-weight: normal;">期末大作业展示区</span></a>
         </div>
     </section>
 </div>

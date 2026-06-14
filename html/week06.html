@@ -2,53 +2,290 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 06 | 嵌入式开发：物联网配置与双模硬件驱控</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 06 专属：极客仪表盘排版 ====== */
+        
+        /* 1. 任务卡片网格 */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+        .task-card {
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            padding: 25px 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 5px 5px 0px #E5E5E5;
+            transition: all 0.3s ease;
+        }
+        .task-card:hover {
+            box-shadow: 6px 6px 0px #111111;
+            transform: translateY(-3px);
+        }
+        .task-num {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 5rem;
+            font-weight: 900;
+            color: rgba(0,0,0,0.04);
+            font-family: 'Georgia', serif;
+            line-height: 1;
+            pointer-events: none;
+        }
+        .task-title {
+            font-weight: 900;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #111111;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        /* 2. 黑底故障抢险面板 */
+        .incident-board {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 35px;
+            border-radius: 12px;
+            margin: 40px 0;
+            box-shadow: 8px 8px 0px #D0D0D0;
+            position: relative;
+        }
+        .incident-board::before {
+            content: "ENGINEERING BOTTLENECK & HOTFIX";
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            color: #666666;
+            font-family: monospace;
+        }
+        .incident-title {
+            color: #FFFFFF;
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #555555;
+            padding-bottom: 15px;
+        }
+        .fix-highlight {
+            background: #FFFFFF;
+            color: #111111;
+            padding: 2px 6px;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        /* 3. 极客代码终端视口 */
+        .code-terminal {
+            background: #1A1A1A;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 40px 0;
+            box-shadow: 6px 6px 0px #E5E5E5;
+            border: 2px solid #111111;
+        }
+        .terminal-header {
+            background: #333333; padding: 12px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #111111; 
+        }
+        .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .term-dot.close { background: #FF5F56; } .term-dot.min { background: #FFBD2E; } .term-dot.max { background: #27C93F; }
+        .term-title { color: #AAAAAA; font-family: monospace; font-size: 0.85rem; margin-left: 15px; letter-spacing: 1px; }
+        .terminal-body { 
+            padding: 25px; color: #00E5FF; font-family: Consolas, monospace; font-size: 0.9rem; overflow-x: auto; line-height: 1.7; background: #0D0D0D; 
+        }
+        .code-keyword { color: #FF7B72; font-weight: bold; }
+        .code-string { color: #CE9178; }
+        .code-comment { color: #6A9955; font-style: italic; }
+
+        /* 4. Bilibili 响应式内嵌容器 */
+        .bilibili-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 比例 */
+            border: 3px solid #111111;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 8px 8px 0px #111111;
+            background: #FAFAFA;
+            margin: 30px 0;
+        }
+        .bilibili-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 06</h1>
+        <p class="subtitle">打破软硬结界：ESP32 物联网配置与双模硬件驱控</p>
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+        <h3>🖤 核心目标 </h3>
+        <p class="intro-text">
+            本周正式跨入物联网（IoT）的编程领域。我们不再局限于简单的单机运行逻辑，而是利用 ESP32 的网络模块将其接入手机热点，搭建轻量级 Web Server。最终实现：既能通过手机网页下发指令精准调度机械摇臂，又能保留物理按键作为离线环境下的冗余控制，完成一套高可用性的硬件双控系统。
+        </p>
+
+        <h3>⛓️ 部署协议与拓扑架构 </h3>
+        <div class="dashboard-grid">
+            <div class="task-card">
+                <div class="task-num">01</div>
+                <div class="task-title">无线基站握手</div>
+                <p>将 ESP32 设定为 <code>WIFI_STA</code> 模式，尝试连接移动热点。加入 10 秒超时判定逻辑，握手期间 LED 快闪提示，成功后打印分配的控制地址。</p>
+            </div>
+            <div class="task-card">
+                <div class="task-num">02</div>
+                <div class="task-title">Web 服务侦听</div>
+                <p>绑定 80 端口，内嵌防乱码的 UTF-8 HTML 页面。构建了包含红/绿醒目大按钮的直观 UI，分别映射至 <code>/l</code> (左转) 和 <code>/r</code> (右转) 路由。</p>
+            </div>
+            <div class="task-card">
+                <div class="task-num">03</div>
+                <div class="task-title">舵机驱动解算</div>
+                <p>引入专门的 <code>ESP32Servo</code> 库。在捕获到网络请求后，解析角度增量（每次 ±20° 并辅以极值限位），直接转化为底层 PWM 时序信号。</p>
+            </div>
+            <div class="task-card">
+                <div class="task-num">04</div>
+                <div class="task-title">离线降级与冗余</div>
+                <p>为应对网络波动，在 Loop 循环中加入物理中断判定：当检测到 GPIO 16 (物理按钮) 下拉时，激活慢速步进转动与 LED 联动，保障离线可用。</p>
+            </div>
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
-
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
-        <div class="media-grid">
-            <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
-            </div>
-            <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
-            </div>
+        <h3>🚨 异常排查日志 </h3>
+        <div class="incident-board">
+            <h4 class="incident-title">⚠️ 高可用性重构：防爆闪与离线卡死</h4>
+            <p><strong>[漏洞 01：GPIO 4 抢电爆闪]</strong> 在初期上电时，ESP32-CAM 自带的高亮闪光灯（对应 GPIO 4）会由于引脚电平浮空而产生致命的“爆闪”，严重消耗瞬态电流并可能导致欠压。通过在 Setup 首行强行注入 pinMode(4, OUTPUT); digitalWrite(4, LOW);，在硬件底层斩断了抢电隐患。</p>
+            <p><strong>[漏洞 02：无网死循环卡机]</strong> 如果开机时找不到 WiFi，原版示例代码会陷入 while(WiFi.status() != WL_CONNECTED) 的死循环，导致整个物理装置变成“砖头”。我为此加入了 millis() 计时器，设置 10 秒超时拦截。若超时未连网，系统会优雅降级进入“离线模式”，物理按键依然可以接管控制权。</p>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
+        <h3>💻 核心控制固件 </h3>
+        <p class="intro-text" style="border:none; padding-bottom: 0;">
+            脱离了纯硬件拼接，这套包含网络栈、离线容错、前端代码下放与物理驱动的固件，展示了从软件逻辑走向现实的桥梁：
+        </p>
+        
+        <div class="code-terminal">
+            <div class="terminal-header">
+                <div class="term-dot close"></div>
+                <div class="term-dot min"></div>
+                <div class="term-dot max"></div>
+                <div class="term-title">dual_mode_controller.cpp -- ESP32</div>
+            </div>
+            <div class="terminal-body">
+<pre style="margin: 0;">
+<span class="code-keyword">#include</span> <span class="code-string">&lt;WiFi.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;ESP32Servo.h&gt;</span>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;WebServer.h&gt;</span>
+
+<span class="code-comment">// ================= 网络配置与核心拓扑 =================</span>
+<span class="code-keyword">const char*</span> ssid = <span class="code-string">"me的热点"</span>;
+<span class="code-keyword">const char*</span> password = <span class="code-string">"88888888"</span>;
+
+<span class="code-keyword">const int</span> servoPin = 13;  <span class="code-comment">// 机械臂 PWM</span>
+<span class="code-keyword">const int</span> ledPin   = 14;  <span class="code-comment">// 状态指示灯</span>
+<span class="code-keyword">const int</span> btnPin   = 16;  <span class="code-comment">// 离线冗余按钮</span>
+
+Servo myservo;
+WebServer server(80);
+<span class="code-keyword">int</span> angle = 90; <span class="code-comment">// 伺服初始中位</span>
+
+<span class="code-keyword">void</span> setup() {
+  Serial.begin(115200); delay(1000);
+  
+  <span class="code-comment">// [HOTFIX] 强制关闭板载闪光灯 (GPIO 4)，切断异常电涌</span>
+  pinMode(4, OUTPUT);
+  digitalWrite(4, LOW);
+
+  pinMode(ledPin, OUTPUT);
+  pinMode(btnPin, INPUT_PULLUP); <span class="code-comment">// 挂载内部上拉电阻</span>
+
+  <span class="code-comment">// 高精度定时器注入与舵机初始化</span>
+  ESP32PWM::allocateTimer(0);
+  myservo.setPeriodHertz(50);
+  myservo.attach(servoPin, 500, 2400);
+  myservo.write(angle);
+
+  <span class="code-comment">// ================= 局域网握手协议 =================</span>
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+  unsigned long startT = millis();
+  
+  <span class="code-comment">// 10秒握手保护期，结合 LED 心跳包提示</span>
+  <span class="code-keyword">while</span> (WiFi.status() != WL_CONNECTED && millis() - startT < 10000) {
+    delay(500);
+    digitalWrite(ledPin, !digitalRead(ledPin)); 
+  }
+
+  <span class="code-keyword">if</span> (WiFi.status() == WL_CONNECTED) {
+    Serial.print(<span class="code-string">"🌐 控制面地址: http://"</span>);
+    Serial.println(WiFi.localIP());
+    digitalWrite(ledPin, HIGH); delay(2000); digitalWrite(ledPin, LOW);
+  } <span class="code-keyword">else</span> {
+    Serial.println(<span class="code-string">"\n❌ 连接超时，降级至【离线容错模式】"</span>);
+  }
+
+  <span class="code-comment">// ================= 前端路由与动作分发 =================</span>
+  server.on(<span class="code-string">"/"</span>, []() {
+    String html = <span class="code-string">"&lt;html&gt;&lt;head&gt;&lt;meta charset='utf-8'&gt;"</span>;
+    html += <span class="code-string">"&lt;meta name='viewport' content='width=device-width, initial-scale=1.0'&gt;&lt;/head&gt;"</span>;
+    html += <span class="code-string">"&lt;body style='text-align:center; font-family:sans-serif; background:#f0f0f0;'&gt;"</span>;
+    html += <span class="code-string">"&lt;h1&gt;舵机 WiFi 控制中心&lt;/h1&gt;"</span>;
+    html += <span class="code-string">"&lt;h2&gt;当前角度: "</span> + String(angle) + <span class="code-string">"°&lt;/h2&gt;"</span>;
+    html += <span class="code-string">"&lt;button style='width:80%; padding:30px; font-size:20px; background:red; color:white; border-radius:10px;' onclick=\"fetch('/l').then(()=>location.reload())\"&gt;向左转&lt;/button&gt;&lt;br&gt;&lt;br&gt;"</span>;
+    html += <span class="code-string">"&lt;button style='width:80%; padding:30px; font-size:20px; background:green; color:white; border-radius:10px;' onclick=\"fetch('/r').then(()=>location.reload())\"&gt;向右转&lt;/button&gt;"</span>;
+    html += <span class="code-string">"&lt;/body&gt;&lt;/html&gt;"</span>;
+    server.send(200, <span class="code-string">"text/html; charset=utf-8"</span>, html);
+  });
+
+  server.on(<span class="code-string">"/l"</span>, []() { angle = max(0, angle - 20); myservo.write(angle); server.send(200); });
+  server.on(<span class="code-string">"/r"</span>, []() { angle = min(180, angle + 20); myservo.write(angle); server.send(200); });
+
+  server.begin();
 }
-startJourney();</code></pre>
+
+<span class="code-keyword">void</span> loop() {
+  <span class="code-comment">// 1. 挂载云端监听轮询</span>
+  <span class="code-keyword">if</span> (WiFi.status() == WL_CONNECTED) { server.handleClient(); }
+
+  <span class="code-comment">// 2. 物理冗余控制：脱机慢速步进</span>
+  <span class="code-keyword">if</span> (digitalRead(btnPin) == LOW) {
+    angle = min(180, angle + 2);
+    myservo.write(angle);
+    digitalWrite(ledPin, HIGH);
+    delay(10);
+  } <span class="code-keyword">else</span> {
+    digitalWrite(ledPin, LOW);
+  }
+}
+</pre>
+            </div>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+        <h3>🎥 硬件控制实况 </h3>
+        <div class="bilibili-container">
+            <iframe src="https://b23.tv/SqypfKU" 
+                    scrolling="no" 
+                    border="0" 
+                    frameborder="no" 
+                    framespacing="0" 
+                    allowfullscreen="true">
+            </iframe>
         </div>
+
     </main>
 </div>
 </body>

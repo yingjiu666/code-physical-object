@@ -2,53 +2,269 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 03 | 增材制造初探：Bambu Lab 3D打印与切片逻辑</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 03 专属：3D打印层叠与终端风 ====== */
+
+        /* 1. Z轴层叠工作流 (模拟3D打印的阶梯状堆叠) */
+        .layer-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 40px 0;
+        }
+        .z-layer {
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            box-shadow: 4px 4px 0px #E5E5E5;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+        /* 阶梯状缩进效果 */
+        .z-layer:nth-child(1) { margin-left: 0; width: 100%; }
+        .z-layer:nth-child(2) { margin-left: 20px; width: calc(100% - 20px); }
+        .z-layer:nth-child(3) { margin-left: 40px; width: calc(100% - 40px); }
+        .z-layer:nth-child(4) { margin-left: 60px; width: calc(100% - 60px); }
+
+        .z-layer:hover {
+            background: #111111;
+            color: #FFFFFF;
+            box-shadow: 6px 6px 0px #CCCCCC;
+            transform: translateY(-2px);
+        }
+        .z-layer:hover .z-title, .z-layer:hover .z-desc { color: #FFFFFF; }
+        .z-layer:hover .z-badge { background: #FFFFFF; color: #111111; }
+
+        .z-badge {
+            background: #111111;
+            color: #FFFFFF;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-right: 25px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+        .z-content { flex: 1; }
+        .z-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.15rem;
+            font-weight: 900;
+            color: #111111;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .z-desc {
+            font-size: 0.95rem;
+            color: #555555;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* 2. G-Code 极客终端视口 (替换旧的 incident-board) */
+        .gcode-terminal {
+            background: #1A1A1A; /* 深灰偏黑，更有终端质感 */
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 50px 0;
+            box-shadow: 8px 8px 0px #E5E5E5;
+            border: 2px solid #111111;
+        }
+        .terminal-header {
+            background: #333333;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #111111;
+        }
+        .term-dot {
+            width: 12px; height: 12px; border-radius: 50%;
+        }
+        .term-dot.close { background: #FF5F56; }
+        .term-dot.min { background: #FFBD2E; }
+        .term-dot.max { background: #27C93F; }
+        .term-title {
+            color: #AAAAAA;
+            font-family: monospace;
+            font-size: 0.85rem;
+            margin-left: 15px;
+            letter-spacing: 1px;
+        }
+        .terminal-body {
+            padding: 30px;
+            color: #D4D4D4;
+        }
+        .terminal-body h4 {
+            color: #FFFFFF;
+            font-family: monospace;
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #555555;
+            padding-bottom: 15px;
+        }
+        .terminal-body p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        .term-highlight {
+            background: #333333;
+            color: #00E5FF; /* 极客青色点缀 */
+            padding: 2px 6px;
+            font-family: monospace;
+            border-radius: 3px;
+        }
+
+        /* 3. 遥测状态数据面板 (替换旧的 data-panel) */
+        .telemetry-panel {
+            background: #111111;
+            color: #FFFFFF;
+            border: 2px solid #111111;
+            padding: 25px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: inset 0 0 0 2px #333333; /* 内发光线 */
+        }
+        .telemetry-title {
+            font-family: 'Georgia', serif; 
+            font-weight: 900; 
+            font-size: 1.2rem; 
+            border-bottom: 2px solid #555555; 
+            padding-bottom: 12px; 
+            margin-bottom: 20px;
+            color: #FFFFFF;
+            letter-spacing: 1px;
+        }
+        .tel-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #444444;
+            padding: 12px 0;
+        }
+        .tel-row:last-child { border-bottom: none; }
+        .tel-key { font-weight: bold; color: #888888; font-size: 0.85rem; text-transform: uppercase;}
+        .tel-val { font-family: monospace; font-weight: bold; color: #FFFFFF; font-size: 1rem;}
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 03</h1>
+        <p class="subtitle">增材制造初探：基于 Bambu Lab 的切片逻辑与实体化</p>
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+        <h3>🖤 创客日志 </h3>
+        <p class="intro-text">
+            本周课程正式从虚拟的数字模型（CAD）跨越到物理实体的输出（CAM）。我们使用 Bambu Lab（拓竹）3D 打印平台，通过切片软件对模型进行路径规划与参数化设置。本次打印任务包含一组基础的“奶酪切片”以及结构相对复杂的“奶酪圣诞树”，旨在通过实物输出来验证 FDM（熔融沉积成型）工艺中的悬垂、桥接以及公差特性。
+        </p>
+
+        <h3>⛓️ 切片与打印工作流 (Slicing Workflow)</h3>
+        <div class="layer-stack">
+            <div class="z-layer">
+                <div class="z-badge">Z-AXIS: 01</div>
+                <div class="z-content">
+                    <span class="z-title">模型导入与拓扑摆放</span>
+                    <p class="z-desc">将 STL 格式的模型导入 Bambu Studio。调整模型在热床上的 Z 轴朝向，核心原则是：尽量增大底部接触面积，同时减少高处悬垂结构的出现概率。</p>
+                </div>
+            </div>
+            <div class="z-layer">
+                <div class="z-badge">Z-AXIS: 02</div>
+                <div class="z-content">
+                    <span class="z-title">网格切片与参数设定</span>
+                    <p class="z-desc">为兼顾打印速度与表面质量，全局层高设定为 0.2mm Standard。对于内部填充，选择了结构强度较好的 Gyroid（螺旋线）模式，密度设定为 15%。</p>
+                </div>
+            </div>
+            <div class="z-layer">
+                <div class="z-badge">Z-AXIS: 03</div>
+                <div class="z-content">
+                    <span class="z-title">附着辅助与支撑生成</span>
+                    <p class="z-desc">为防止打印过程中发生翘边（Warping），开启了 Brim（裙边）增加首层附着力。针对圣诞树的悬空部分，系统自动解算并生成了支撑材料。</p>
+                </div>
+            </div>
+            <div class="z-layer">
+                <div class="z-badge">Z-AXIS: 04</div>
+                <div class="z-content">
+                    <span class="z-title">G-Code 下发与物理挤出</span>
+                    <p class="z-desc">将生成的指令发送至打印机。喷嘴加热至 220°C，热床加热至 60°C，观察首层耗材的挤出状态，确认底层完全粘结后进入自动化高速打印阶段。</p>
+                </div>
+            </div>
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
+        <h3>🚨 技术反思：对抗物理重力</h3>
+        <div class="gcode-terminal">
+            <div class="terminal-header">
+                <div class="term-dot close"></div>
+                <div class="term-dot min"></div>
+                <div class="term-dot max"></div>
+                <div class="term-title">bash -- slicer_engine_log -- 80x24</div>
+            </div>
+            <div class="terminal-body">
+                <h4>> EXECUTING_BRIDGING_PROTOCOL</h4>
+                <p><strong>[物理限制]</strong> 看着切片软件里密密麻麻的走线，才意识到 3D 打印绝不是简单的“点击打印”。模型上的那些“奶酪孔洞”，意味着挤出机需要在没有底层支撑的空气中拉丝（即桥接 Bridging）。如果冷却跟不上或者跨度过大，孔洞顶部就会直接塌陷。</p>
+                <p><strong>[参数优化]</strong> 在处理“奶酪圣诞树”这种带有大量外扩悬垂边缘的模型时，我们放弃了传统的网格支撑，选用了 <span class="term-highlight">Tree Support (树状支撑)</span>。它能像树枝一样绕过模型本体托住悬空部位，极大降低了拆除时破坏表面精度的风险。</p>
+                <p><strong>[结果验证]</strong> 最终实体表明，Bambu 机器的吹风散热效率极高，孔洞顶部的桥接拉线平整，无明显拉丝（Stringing）或断层现象，完美验证了切片算法的可靠性。</p>
+            </div>
+        </div>
 
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
+        <h3>📸 制造现场记录 </h3>
         <div class="media-grid">
             <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+                <br><br><br><br>
+                <img src="../assets/week03_slicer.png" alt="Bambu Studio 切片预览界面">
+                <div class="caption">✧ PHASE 1: Bambu Studio 走线规划与切片层析 ✧</div>
             </div>
             <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+                <img src="../assets/week03_cheese.png" alt="打印完成的奶酪切片">
+                <div class="caption">✧ PHASE 2: 实体输出——表面精度与孔洞桥接验证 ✧</div>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/week03_tree.png" alt="带有底座和支撑的奶酪圣诞树">
+                <div class="caption">✧ PHASE 3: 复杂拓扑打印——可见底层附着结构(Brim)与支撑 ✧</div>
+            </div>
+            <div class="media-item telemetry-panel">
+                <div class="telemetry-title">TELEMETRY DATA SUMMARY</div>
+                <div class="tel-row">
+                    <span class="tel-key">Device Terminal</span>
+                    <span class="tel-val">Bambu Lab A1</span>
+                </div>
+                <div class="tel-row">
+                    <span class="tel-key">Material Spec</span>
+                    <span class="tel-val">PLA Basic</span>
+                </div>
+                <div class="tel-row">
+                    <span class="tel-key">Layer Resolution</span>
+                    <span class="tel-val">0.20 mm</span>
+                </div>
+                <div class="tel-row">
+                    <span class="tel-key">Infill Pattern</span>
+                    <span class="tel-val">15% Gyroid</span>
+                </div>
+                <div class="tel-row">
+                    <span class="tel-key">Nozzle / Bed Temp</span>
+                    <span class="tel-val">220°C / 60°C</span>
+                </div>
+            </div>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
-        </div>
+        <h3>🧠 增材制造的心得 </h3>
+        <p class="intro-text" style="border:none; padding-bottom: 0;">
+            这次从软件跨越到硬件的体验让我感触颇深。CAD 里的模型是没有重力的，只要你的参数算得对，哪怕是悬空在一万米的结构也能画出来。但当我们把模型交给 3D 打印机时，我们就必须向物理法则妥协——考虑重力导致的塌陷、考虑热塑性材料的冷却收缩、考虑打印底板的摩擦力。所谓的“创客精神”，本质上就是不断在完美的数字逻辑与不完美的物理现实之间，寻找最优的工程解。
+        </p>
     </main>
 </div>
 </body>

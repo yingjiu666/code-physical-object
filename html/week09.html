@@ -2,53 +2,260 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 09 | 创客的奥卡姆剃刀：硬件工程中的设计思维</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 09 专属：高对比先锋排版 ====== */
+
+        /* 1. 核心引言横幅 */
+        .quote-banner {
+            border: 2px solid #111111;
+            padding: 40px 50px;
+            margin: 40px 0;
+            background: repeating-linear-gradient(
+                -45deg,
+                #FAFAFA,
+                #FAFAFA 10px,
+                #FFFFFF 10px,
+                #FFFFFF 20px
+            );
+            position: relative;
+            box-shadow: 8px 8px 0px #111111;
+        }
+        .quote-mark {
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-family: 'Georgia', serif;
+            font-size: 6rem;
+            color: #E5E5E5;
+            line-height: 1;
+            z-index: 1;
+        }
+        .quote-text {
+            position: relative;
+            z-index: 2;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #111111;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .quote-author {
+            position: relative;
+            z-index: 2;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #666666;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* 2. 双重视角对比 (VS Grid) */
+        .vs-container {
+            display: flex;
+            gap: 30px;
+            margin: 50px 0;
+        }
+        .vs-card {
+            flex: 1;
+            border: 2px solid #111111;
+            padding: 40px 30px 30px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        .vs-card:hover { transform: translateY(-5px); }
+        
+        .vs-badge {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid #111111;
+            padding: 4px 15px;
+            font-family: monospace;
+            font-weight: 900;
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+        .vs-card.light { background: #FFFFFF; color: #111111; box-shadow: 6px 6px 0px #E5E5E5; }
+        .vs-card.light .vs-badge { background: #FFFFFF; color: #111111; }
+        
+        .vs-card.dark { background: #111111; color: #FFFFFF; box-shadow: 6px 6px 0px #CCCCCC; }
+        .vs-card.dark .vs-badge { background: #111111; color: #FFFFFF; }
+        .vs-card.dark p { color: #CCCCCC; }
+
+        .vs-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .vs-list { list-style: none; padding: 0; margin: 0; }
+        .vs-list li {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #E5E5E5;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .vs-card.dark .vs-list li { border-bottom-color: #333333; }
+        .vs-list li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+        /* 3. 硬件法则列表 (Rules) */
+        .rule-container {
+            margin: 40px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .rule-item {
+            display: flex;
+            align-items: center;
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            padding: 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 4px 4px 0px #111111;
+            transition: all 0.3s ease;
+        }
+        .rule-item:hover { box-shadow: 6px 6px 0px #111111; transform: translate(-2px, -2px); }
+        .rule-num {
+            background: #111111;
+            color: #FFFFFF;
+            font-family: 'Georgia', serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            padding: 30px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            align-self: stretch;
+        }
+        .rule-content {
+            padding: 25px 30px;
+            flex: 1;
+        }
+        .rule-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #111111;
+            margin-bottom: 10px;
+            display: inline-block;
+            border-bottom: 2px solid #111111;
+        }
+        .rule-desc {
+            font-size: 0.95rem;
+            color: #555555;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        /* 4. 底部结论胶囊 */
+        .conclusion-capsule {
+            text-align: center;
+            margin: 60px auto 30px;
+            max-width: 80%;
+        }
+        .capsule-text {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            display: inline-block;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 09</h1>
+        <p class="subtitle">创客的奥卡姆剃刀：硬件工程中的“设计思维”</p>
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
-        <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
-        </div>
+        <h3>🖤 本周议题</h3>
+        <p class="intro-text">
+            在动手焊了电路、写了底层代码、玩了 3D 打印之后，这周的课程画风突变，转向了看似抽象的“设计思维 ”。<br><br>
+            一开始，我以为这只是教我们怎么把产品的外观画得更好看、UI 做得更炫酷。但结合前几周我在 ESP32 和 SG90 舵机上踩过的深坑，我突然意识到，在硬件创客的世界里，设计思维根本不是“加法与美化”，而是<strong>“减法与妥协”</strong>。
+        </p>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
-
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
-        <div class="media-grid">
-            <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+        <div class="quote-banner">
+            <div class="quote-mark">"</div>
+            <div class="quote-text">
+                "真正的完美，不在于没有任何功能可以再添加，<br>而在于没有任何功能可以再被剔除。"
             </div>
-            <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+            <div class="quote-author">—— Antoine de Saint-Exupéry (硬件创客的终极法则)</div>
+        </div>
+
+        <h3>⚖️ 认知重构：软件思维 vs 硬件思维</h3>
+        <p>作为计科学生，我们习惯了软件世界里的无限可能。内存不够可以加，性能不够可以开多线程。但在物理现实中，这种思维是致命的。我将这种认知冲击总结为以下双重视角：</p>
+
+        <div class="vs-container">
+            <div class="vs-card light">
+                <div class="vs-badge">VIRTUAL / 纯软件视角的“设计”</div>
+                <div class="vs-title">加法的乌托邦</div>
+                <ul class="vs-list">
+                    <li><strong>功能堆砌：</strong> 只要算法写得出，就想把语音、视觉、跑马灯全塞进主循环里。</li>
+                    <li><strong>理想化假设：</strong> 认为只要代码 <code>digitalWrite(HIGH)</code>，灯就一定会按时亮起，从不考虑电路的延迟。</li>
+                    <li><strong>资源无感：</strong> 认为 5V 就是 5V，忽略了电流在导线中传输时的物理压降与热能耗散。</li>
+                </ul>
+            </div>
+            
+            <div class="vs-card dark">
+                <div class="vs-badge">PHYSICAL / 硬件创客的“设计”</div>
+                <div class="vs-title">减法的现实局</div>
+                <ul class="vs-list">
+                    <li><strong>克制与剥离：</strong> 当供电不足以支撑舵机和蜂鸣器同时工作时，果断物理剪断次要模块的连线。</li>
+                    <li><strong>敬畏物理：</strong> 接受传感器的噪声、接受 WiFi 连接的超时卡死，在代码中写满冗余和异常捕获机制。</li>
+                    <li><strong>底层妥协：</strong> 认识到“热管理”和“电源拓扑”才是决定系统能否活下去的基石，外观美学必须为散热让路。</li>
+                </ul>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <h3>🔪 奥卡姆剃刀：我的三大创客设计法则</h3>
+        <p>基于前几周“烧板子”和“主控无限重启”的血泪教训，我总结了三条属于我自己的“硬件设计思维法则”：</p>
+
+        <div class="rule-container">
+            <div class="rule-item">
+                <div class="rule-num">01</div>
+                <div class="rule-content">
+                    <div class="rule-title">MVP 原则 (Minimum Viable Product)</div>
+                    <p class="rule-desc"><strong>先让它活下去，再让它变漂亮。</strong>不要一开始就追求极其复杂的外壳或炫酷的 RGB 矩阵。永远先在粗糙的面包板上跑通最核心的闭环（例如：传感器检测 -> 逻辑运算 -> 屏幕反馈）。只有核心链路 100% 稳定，其他的设计才有意义。</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <div class="rule-num">02</div>
+                <div class="rule-content">
+                    <div class="rule-title">物理隔离与防爆设计</div>
+                    <p class="rule-desc"><strong>不要信任任何元器件的标称参数。</strong>在中期项目中，SG90 舵机启动的瞬态电流直接拉死了 ESP32 的电压。这教会我，好的硬件设计必须在物理层面上做隔离——给机械组件独立供电，用物理降压模块切断电涌，而不是妄图在代码里写 delay 去解决电气问题。</p>
+                </div>
+            </div>
+
+            <div class="rule-item">
+                <div class="rule-num">03</div>
+                <div class="rule-content">
+                    <div class="rule-title">交互的信噪比</div>
+                    <p class="rule-desc"><strong>好的交互是安静的。</strong>用户不需要一个一直闪瞎眼、一直响个不停的装置。设计交互时，要像剔除电路杂波一样剔除多余的反馈。例如，当人在专注时，屏幕只需要一个安静的笑脸；只有在违规摸鱼的阈值被打破时，才给出强烈的红色视觉与机械敲击。</p>
+                </div>
+            </div>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
+        <div class="conclusion-capsule">
+            <div class="capsule-text">
+                设计思维不仅是画图，更是找寻数字逻辑与物理残缺之间的最优解。
+            </div>
         </div>
+
     </main>
 </div>
 </body>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Midterm Project | 桌面视觉交互终端</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== 中期项目专属：横向流水线 (Pipeline) ====== */
+        .data-flow-chain {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            position: relative;
+            margin: 50px 0;
+        }
+        /* 贯穿流水线的主轴 */
+        .data-flow-chain::before {
+            content: '';
+            position: absolute;
+            top: 35px; left: 30px; right: 30px;
+            height: 4px;
+            background: #111111;
+            z-index: 1;
+        }
+        .df-node {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 18%;
+        }
+        .df-icon {
+            width: 70px; 
+            height: 70px;
+            background: #FFFFFF;
+            border: 3px solid #111111;
+            border-radius: 50%;
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            font-weight: 900; 
+            font-family: 'Georgia', serif;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 4px 4px 0px #E5E5E5;
+        }
+        .df-node:hover .df-icon {
+            background: #111111; 
+            color: #FFFFFF;
+            box-shadow: 6px 6px 0px #CCCCCC;
+            transform: scale(1.1) translateY(-2px);
+        }
+        .df-text {
+            font-size: 0.9rem; 
+            text-align: center; 
+            color: #111111; 
+            font-weight: bold;
+            line-height: 1.4;
+        }
+        .df-subtext {
+            font-size: 0.75rem;
+            color: #666666;
+            text-align: center;
+            margin-top: 5px;
+            font-family: monospace;
+        }
+
+        /* ====== API 鉴权协议卡片 ====== */
+        .api-protocol {
+            background: #FAFAFA;
+            border: 2px solid #111111;
+            border-left: 8px solid #111111;
+            padding: 25px 30px;
+            margin: 25px 0;
+            box-shadow: 5px 5px 0px #F0F0F0;
+        }
+        .api-step {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 15px;
+        }
+        .api-step:last-child { margin-bottom: 0; }
+        .api-tag {
+            background: #111111;
+            color: #FFFFFF;
+            font-family: monospace;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            margin-right: 15px;
+            border-radius: 3px;
+            white-space: nowrap;
+        }
+        .api-desc {
+            font-size: 0.95rem;
+            color: #444444;
+            margin: 0;
+        }
+
+        /* ====== 硬件连线拓扑表 ====== */
+        .wiring-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: #FFFFFF;
+            border: 2px solid #111111;
+        }
+        .wiring-table th, .wiring-table td {
+            border: 1px solid #111111;
+            padding: 12px 15px;
+            text-align: center;
+        }
+        .wiring-table th {
+            background: #111111;
+            color: #FFFFFF;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+        .wiring-table tr:hover { background: #FAFAFA; }
+        .pin-highlight { font-weight: bold; color: #111111; }
+
+        /* ====== 视频按钮 ====== */
+        .video-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Georgia', serif;
+            font-weight: 900;
+            color: #FFFFFF; 
+            font-size: 1.1rem;
+            text-decoration: none;
+            background-color: #111111; 
+            border: 2px solid #111111;
+            padding: 15px 40px;
+            border-radius: 50px; 
+            box-shadow: 6px 6px 0px #E5E5E5; 
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            margin-top: 10px;
+        }
+        .video-btn:hover {
+            background-color: #FFFFFF;
+            color: #111111;
+            box-shadow: 6px 6px 0px #111111; 
+            transform: translate(-2px, -2px);
+        }
+
+        /* ====== 黑底故障排查面板 ====== */
+        .incident-board {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 35px;
+            border-radius: 12px;
+            margin: 40px 0;
+            box-shadow: 8px 8px 0px #D0D0D0;
+            position: relative;
+        }
+        .incident-title {
+            color: #FFFFFF;
+            font-size: 1.3rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #555555;
+            padding-bottom: 15px;
+        }
+        .bug-box { margin-bottom: 25px; }
+        .bug-box:last-child { margin-bottom: 0; }
+        .bug-label { color: #888888; font-family: monospace; font-size: 0.85rem; display: block; margin-bottom: 5px;}
+
+        /* ====== 极客代码终端视口 (全新加入) ====== */
+        .code-terminal {
+            background: #1A1A1A;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 40px 0;
+            box-shadow: 6px 6px 0px #E5E5E5;
+            border: 2px solid #111111;
+        }
+        .terminal-header {
+            background: #333333; padding: 12px 20px; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #111111; 
+        }
+        .term-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .term-dot.close { background: #FF5F56; } .term-dot.min { background: #FFBD2E; } .term-dot.max { background: #27C93F; }
+        .term-title { color: #AAAAAA; font-family: monospace; font-size: 0.85rem; margin-left: 15px; letter-spacing: 1px; }
+        .terminal-body { 
+            padding: 25px; color: #00E5FF; font-family: Consolas, monospace; font-size: 0.9rem; overflow-x: auto; line-height: 1.7; background: #0D0D0D; 
+        }
+        .code-keyword { color: #FF7B72; font-weight: bold; }
+        .code-string { color: #CE9178; }
+        .code-comment { color: #6A9955; font-style: italic; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
+
+    <header>
+        <h1>MIDTERM</h1>
+        <p class="subtitle">中期项目：基于 ESP32-CAM 的桌面视觉交互终端</p>
+    </header>
+
+    <main>
+        <h3>🖤 项目背景与架构重构 </h3>
+        <p class="intro-text">
+            在传统的单片机项目中，设备往往是冷冰冰的指令执行器。我们项目的初衷，是利用计算机视觉技术，做一个能在桌面上与人产生基础交互的“活”终端。<br><br>
+            最初我们尝试让 ESP32 跑本地人脸识别算法，但遇到了算力不足、发热严重以及库文件冲突等硬伤。为打破硬件瓶颈，我们重构了系统：采用<strong>“边缘采集 + 云端计算”</strong>的架构。ESP32 仅负责抓拍和显示，将复杂的特征比对剥离给云端服务器，极大提升了系统的响应速度与识别精度。
+        </p>
+
+        <h3>⛓️ 视觉交互流水线 </h3>
+        <p>为实现上述构想，我们精简了硬件配置（主控 AI-Thinker ESP32-CAM + 0.96寸 OLED），并打通了极其严谨的软硬件数据流转链路：</p>
+        
+        <div class="data-flow-chain">
+            <div class="df-node">
+                <div class="df-icon">01</div>
+                <div class="df-text">边缘采集</div>
+                <div class="df-subtext">OV2640 抓拍<br>JPEG 图像</div>
+            </div>
+            <div class="df-node">
+                <div class="df-icon">02</div>
+                <div class="df-text">本地编码</div>
+                <div class="df-subtext">ESP32 转换<br>Base64 格式</div>
+            </div>
+            <div class="df-node">
+                <div class="df-icon">03</div>
+                <div class="df-text">云端/本地解算</div>
+                <div class="df-subtext">核心视觉<br>特征比对</div>
+            </div>
+            <div class="df-node">
+                <div class="df-icon">04</div>
+                <div class="df-text">数据下发</div>
+                <div class="df-subtext">返回/生成<br>识别结果</div>
+            </div>
+            <div class="df-node">
+                <div class="df-icon">05</div>
+                <div class="df-text">视觉反馈</div>
+                <div class="df-subtext">解析状态阈值<br>OLED 渲染表情</div>
+            </div>
+        </div>
+
+        <h3>🌐 API 接入与网络联调</h3>
+        <p>对于云端部分，为了让云端“认识”我们，必须建立一套完整的云端人脸特征库验证机制：</p>
+        <div class="api-protocol">
+            <div class="api-step">
+                <span class="api-tag">AUTH</span>
+                <p class="api-desc"><strong>注册与鉴权：</strong>在 Face++ 控制台申请开发者账号，获取 API Key 和 API Secret 作为唯一身份凭证。</p>
+            </div>
+            <div class="api-step">
+                <span class="api-tag">INIT</span>
+                <p class="api-desc"><strong>建立特征库：</strong>利用 Apifox 等接口工具，向云端发送请求，创建一个空的人脸集合，获取全局唯一的 <code>faceset_token</code>。</p>
+            </div>
+            <div class="api-step">
+                <span class="api-tag">BIND</span>
+                <p class="api-desc"><strong>录入特征：</strong>将团队成员照片上传，提取专属特征码 <code>face_token</code>，并将其绑定至上述的 Faceset 库中。</p>
+            </div>
+            <div class="api-step">
+                <span class="api-tag">EXEC</span>
+                <p class="api-desc"><strong>代码集成：</strong>ESP32 运行时，只需提交实时抓拍的 Base64 图像和 <code>faceset_token</code>，云端即会自动执行 1:N 的特征检索。</p>
+            </div>
+        </div>
+
+        <h3>🔌 硬件连线规范</h3>
+        <p>在组装阶段，为保证 I2C 通信的稳定性，OLED 屏幕的接线必须严格对应 ESP32-CAM 下载底座的引脚。<em>（注：早期曾尝试接入 SG90 舵机联动，但因瞬态电流过大导致主板掉电重启。经评估，最终版本移除了舵机，确保纯视觉交互的电气稳定性。）</em></p>
+        
+        <table class="wiring-table">
+            <thead>
+                <tr>
+                    <th width="30%">OLED 引脚</th>
+                    <th width="40%">功能描述</th>
+                    <th width="30%">ESP32 底座映射</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="pin-highlight">GND</td>
+                    <td>公共地线</td>
+                    <td class="pin-highlight">GND</td>
+                </tr>
+                <tr>
+                    <td class="pin-highlight">VCC</td>
+                    <td>3.3V 供电 (避免过载发热)</td>
+                    <td class="pin-highlight">3V3</td>
+                </tr>
+                <tr>
+                    <td class="pin-highlight">SCL / SCK</td>
+                    <td>I2C 时钟线</td>
+                    <td class="pin-highlight">IO 14</td>
+                </tr>
+                <tr>
+                    <td class="pin-highlight">SDA</td>
+                    <td>I2C 数据线</td>
+                    <td class="pin-highlight">IO 15</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>🚨 系统异常排查日志 </h3>
+        <div class="incident-board">
+            <div class="bug-box">
+                <h4 class="incident-title">⚠️ BUG 01：屏幕表情“一闪而过”的逻辑缺陷</h4>
+                <span class="bug-label">[现象与原因]</span>
+                <p>识别成功后，屏幕刚显示笑脸瞬间被重置。引入 WebServer 监控后，主循环被高速非阻塞轮询占据。由于去除了舵机的物理执行延时，代码瞬间跑完生命周期，导致表情渲染无驻留时间。</p>
+                <span class="bug-label" style="margin-top: 10px;">[解决方案]</span>
+                <p>在 JSON 解析出结果并刷新屏幕后，我们在代码层面加入了 delay(3000) 的强制定格机制。确保状态改变后，表情稳定显示 3 秒，契合人类视觉停留习惯。</p>
+            </div>
+
+            <div class="bug-box">
+                <h4 class="incident-title">⚠️ BUG 02：小样本下的识别通过率极化</h4>
+                <span class="bug-label">[现象与原因]</span>
+                <p>在不同光线下，云端经常无法认出已录入的主人。因为 Face++ 默认匹配阈值较高，而我们基础样本只有个位数，光线、角度的轻微变化都会严重拉低相似度得分。</p>
+                <span class="bug-label" style="margin-top: 10px;">[解决方案]</span>
+                <p>通过串口打印多次识别的原始得分并进行数据比对，我们在代码中将识别阈值（Confidence）硬性下调至 <strong>50.0</strong>。在当前样本量下，该数值恰好兼顾了“认出主人”与“防范陌生人”的平衡。</p>
+            </div>
+        </div>
+
+        <h3>💻 视觉捕捉与 UI 驱动核心固件 </h3>
+        <p class="intro-text" style="border:none; padding-bottom: 0;">
+            为了验证摄像头的底层抓取与 OLED 渲染的匹配度，以下是我们系统中最核心的边缘侧视觉轮询代码片段。它负责在每一帧（Frame）中执行捕捉，并根据轻量级算法库的返回结果驱动物理屏幕：
+        </p>
+        
+        <div class="code-terminal">
+            <div class="terminal-header">
+                <div class="term-dot close"></div>
+                <div class="term-dot min"></div>
+                <div class="term-dot max"></div>
+                <div class="term-title">vision_engine_loop.cpp -- ESP32-CAM</div>
+            </div>
+            <div class="terminal-body">
+<pre style="margin: 0; font-family: inherit;">
+<span class="code-keyword">void</span> loop() {
+  <span class="code-comment">// 1. 边缘端采集：获取一帧原生画面</span>
+  camera_fb_t * fb = esp_camera_fb_get();
+  <span class="code-keyword">if</span> (!fb) {
+    Serial.println(<span class="code-string">"Error: Frame buffer capture failed"</span>);
+    <span class="code-keyword">return</span>;
+  }
+
+  <span class="code-comment">// 2. 配置检测参数并在当前帧中进行特征检索</span>
+  <span class="code-keyword">static</span> mtmn_config_t mtmn_config = mtmn_init_config();
+  box_array_t *net_boxes = face_detect(fb, &mtmn_config);
+
+  display.clearDisplay();
+
+  <span class="code-comment">// 3. 状态机路由：根据检索结果渲染 OLED UI</span>
+  <span class="code-keyword">if</span> (net_boxes) {
+    <span class="code-comment">// 【状态 A】成功检测到特征 -> 渲染大笑脸</span>
+    display.setTextSize(3); 
+    display.setCursor(15, 20);
+    display.println(<span class="code-string">"(^ o ^)"</span>); 
+    
+    <span class="code-comment">// 内存释放，防止堆栈溢出</span>
+    free(net_boxes->box);
+    free(net_boxes);
+  } <span class="code-keyword">else</span> {
+    <span class="code-comment">// 【状态 B】未检测到特征 -> 渲染发呆表情</span>
+    display.setTextSize(3);
+    display.setCursor(15, 20);
+    display.println(<span class="code-string">"(- _ -)"</span>);
+  }
+  
+  display.display(); <span class="code-comment">// 物理推送显存至 OLED</span>
+  
+  <span class="code-comment">// 务必释放当前帧内存，维持系统存活循环</span>
+  esp_camera_fb_return(fb);
+  
+  <span class="code-comment">// 稍作延迟，防止过热与 I2C 通信阻塞</span>
+  delay(50);
+}
+</pre>
+            </div>
+        </div>
+
+        <h3>📸 最终测试与功能展示 </h3>
+        <p class="intro-text" style="border:none; padding-bottom: 0;">
+            系统上电后执行自检并连接 WiFi。同一局域网下可通过串口获取的 IP 实时监控摄像机画面（便于调试角度）。<br>
+            <strong>周期巡检逻辑：</strong> 画面无人时屏幕保持发呆 <code>(-_-)</code>；识别得分 > 50 判定为授权用户，显示笑脸 <code>(^v^)</code>；得分 < 50 判定为未授权，显示警惕 <code>(?)_?)</code>。所有状态均定格 3 秒。
+        </p>
+
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/midterm_wiring.jpg" alt="ESP32-CAM 与 OLED 连线实拍">
+                <div class="caption">✧ 硬件联调：ESP32-CAM 与 OLED 屏幕严格按照拓扑接线 ✧</div>
+            </div>
+            <div class="media-item">
+                <img src="../assets/midterm_robot_head.jpg" alt="机器人头部 LED 显示">
+                <div class="caption">✧ 物理重构：剥离舵机后的桌面纯视觉交互形态 ✧</div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin: 40px 0 60px 0;">
+            <a href="https://www.bilibili.com/video/BVxxxxxxxxx" target="_blank" class="video-btn">
+                ▶ 载入 BiliBili 完整演示实况
+            </a>
+        </div>
+
+        <h3>🚀 工业设计与后续迭代</h3>
+        <p class="reflection-box">
+            目前系统的软件逻辑和电路结构已经验证跑通。为了让它真正成为一款桌面级的产品，下一步的重点将转向工业设计。<br>
+            我们计划使用 Fusion 360 进行 3D 建模，为其设计一款极简风格的外壳（参考桌面小电视或复古显示器的造型）。外壳内部设计卡槽以隐藏所有的裸露排线和主板，正面仅露出摄像头模组和 OLED 屏幕，通过 3D 打印技术将其物理封装，完成从“实验台原版”到“成品原型”的最后一步跨越。
+        </p>
+
+    </main>
+</div>
+</body>
+</html>

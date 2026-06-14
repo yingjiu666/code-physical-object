@@ -2,53 +2,252 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>Week 01 | My Dev Log</title>
+    <title>Week 02 | 3D戒指设计：双曲面拓扑构建与物理装配仿真</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* ====== Week 02 专属：先锋杂志展厅与 CAD 视口风 ====== */
+
+        /* 1. 建模协议：高级杂志级纵向排版 */
+        .magazine-steps {
+            margin: 40px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            border-top: 3px solid #111111;
+        }
+        .mag-step {
+            display: flex;
+            align-items: flex-start;
+            padding: 30px 0;
+            border-bottom: 1px solid #E5E5E5;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .mag-step:hover {
+            background-color: #FAFAFA;
+            padding-left: 25px; /* 悬停时整体向右缩进缩进 */
+            padding-right: 25px;
+            box-shadow: inset 4px 0 0 #111111; /* 左侧出现黑色极简指示线 */
+        }
+        .mag-num {
+            font-family: 'Georgia', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #111111;
+            line-height: 0.8;
+            margin-right: 35px;
+            width: 70px; 
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+        .mag-step:hover .mag-num {
+            transform: scale(1.05) rotate(-3deg);
+        }
+        .mag-content {
+            flex: 1;
+        }
+        .mag-title {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #111111;
+            margin-bottom: 12px;
+            display: inline-block;
+            /* 标题半高亮下划线效果 */
+            background: linear-gradient(180deg, transparent 60%, rgba(17,17,17,0.1) 40%);
+        }
+        .mag-desc {
+            font-size: 0.95rem;
+            color: #555555;
+            line-height: 1.8;
+            margin: 0;
+            text-align: justify;
+        }
+
+        /* 2. 技术突破：CAD 视口解构风 (替换掉之前的全黑面板) */
+        .viewport-board {
+            position: relative;
+            background: #FFFFFF;
+            border: 2px solid #111111;
+            padding: 40px;
+            margin: 50px 0;
+            box-shadow: 8px 8px 0px rgba(17,17,17,0.04);
+            transition: all 0.3s ease;
+        }
+        .viewport-board:hover {
+            box-shadow: 8px 8px 0px #111111;
+            transform: translate(-2px, -2px);
+        }
+        /* 模拟 CAD 软件视口的四角“准星”边框 */
+        .viewport-board::before {
+            content: ''; 
+            position: absolute; 
+            pointer-events: none;
+            top: -6px; left: -6px; right: -6px; bottom: -6px;
+            background: 
+                linear-gradient(to right, #111 3px, transparent 3px) 0 0,
+                linear-gradient(to right, #111 3px, transparent 3px) 0 100%,
+                linear-gradient(to left, #111 3px, transparent 3px) 100% 0,
+                linear-gradient(to left, #111 3px, transparent 3px) 100% 100%,
+                linear-gradient(to bottom, #111 3px, transparent 3px) 0 0,
+                linear-gradient(to bottom, #111 3px, transparent 3px) 100% 0,
+                linear-gradient(to top, #111 3px, transparent 3px) 0 100%,
+                linear-gradient(to top, #111 3px, transparent 3px) 100% 100%;
+            background-repeat: no-repeat;
+            background-size: 15px 15px; /* 控制准星的大小 */
+        }
+        
+        .viewport-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid #111111;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .viewport-title {
+            font-family: 'Georgia', serif;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #111111;
+            margin: 0;
+        }
+        .viewport-badge {
+            background: #111111;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 20px;
+        }
+        .vp-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: flex-start;
+        }
+        .vp-label {
+            font-family: monospace;
+            font-weight: bold;
+            color: #111111;
+            background: #F4F4F4;
+            padding: 4px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+            border: 1px solid #E5E5E5;
+        }
+        .vp-desc {
+            color: #444444;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin: 0;
+            padding-top: 3px;
+        }
+        .vp-highlight {
+            font-weight: bold;
+            color: #111111;
+            border-bottom: 2px solid #111111;
+        }
+    </style>
 </head>
 <body>
 <div class="container">
-    <a href=" " class="back-link">🍒 返回主页目录</a >
+    <a href="index.html" class="back-link">✦ 返回主页目录 ✦</a>
 
     <header>
-        <h1>WEEK 01</h1>
-        <p class="subtitle">Git 安装、HTML 基础与 Gitee 托管</p >
+        <h1>WEEK 02</h1>
+        <p class="subtitle">基于 Autodesk Fusion 的复杂双曲面参数化设计</p>
     </header>
 
     <main>
-        <h3>💡 课程思考 (Thoughts & Reflections)</h3>
+        <h3>🖤 项目定位 </h3>
+        <p class="intro-text">
+            本周正式进入计算机辅助设计（CAD）领域。相较于基础的正交平面建模，本次课程的目标是突破常规几何限制，在 Autodesk Fusion 平台内构建具有物理装配逻辑的三维空间曲面。项目代号为 <strong>「引力悬浮戒」</strong>，旨在验证极简几何下的工程参数控制与 CMF（色彩、材质、表面处理）物理光线追踪渲染。
+        </p>
+        
         <div class="reflection-box">
-            "第一次接触版本控制工具，感觉就像给代码买了一份保险。一开始对命令行感到恐惧，但发现 VS Code 的图形化界面能无缝衔接 Git 后，我对接下来的开发充满了信心。"
+            <p><strong>📐 核心几何参数约束：</strong> 基准内径 17.0 mm | 壁厚控制 2.5 mm | 非对称断裂口间距 4.0 mm | 悬浮球体直径 4.5 mm。</p>
         </div>
 
-        <h3>📝 本周作业记录 (Task Log)</h3>
-        <p>本周的主要任务是搭建开发环境，完成软件的安装与配置。我成功注册了 Gitee，并在本地建立了对应的 Repository...</p >
+        <h3>⛓️ 建模解算 </h3>
+        <div class="magazine-steps">
+            <div class="mag-step">
+                <div class="mag-num">01</div>
+                <div class="mag-content">
+                    <div class="mag-title">双曲面拓扑构建</div>
+                    <p class="mag-desc">建立 2D 截面轮廓，运用【沿路径扫掠 (Sweep)】结合【360度扭转角】，在三维空间生成连续的莫比乌斯环式流体曲面。</p>
+                </div>
+            </div>
+            <div class="mag-step">
+                <div class="mag-num">02</div>
+                <div class="mag-content">
+                    <div class="mag-title">几何断裂与重塑</div>
+                    <p class="mag-desc">执行【拉伸剪切 (Extrude-Cut)】构建 4.0mm 断裂口，并对截面施加【倒角】指令，重塑出极具工业张力的锐角截面。</p>
+                </div>
+            </div>
+            <div class="mag-step">
+                <div class="mag-num">03</div>
+                <div class="mag-content">
+                    <div class="mag-title">微公差干涉装配</div>
+                    <p class="mag-desc">植入 4.5mm 球体组件，布尔运算强制设定为【新建实体】解耦结构，并通过 0.5mm 的负间隙（过盈配合）实现力学悬浮视觉。</p>
+                </div>
+            </div>
+            <div class="mag-step">
+                <div class="mag-num">04</div>
+                <div class="mag-content">
+                    <div class="mag-title">倒圆角应力释放</div>
+                    <p class="mag-desc">对全实体边缘执行 0.8mm 的【圆角】操作，消除结构锐边，在极简造型中满足人体工程学的佩戴安全需求。</p>
+                </div>
+            </div>
+        </div>
 
-        <h3>🎨 设计图纸与实拍照片 (Media)</h3>
+        <h3>🚨 技术解构：特征映射突破</h3>
+        <div class="viewport-board">
+            <div class="viewport-header">
+                <h4 class="viewport-title">💡 算法重构：微米级阴刻工艺</h4>
+                <span class="viewport-badge">FUSION_360_ALGORITHM</span>
+            </div>
+            <div class="vp-row">
+                <div class="vp-label">[拓扑限制]</div>
+                <p class="vp-desc">在设计专属文本时，发现软件标准的【凸雕】指令无法在非标准圆柱/圆锥的扭曲双曲面上进行特征映射，常规雕刻方案彻底失效。</p>
+            </div>
+            <div class="vp-row">
+                <div class="vp-label">[降维打击]</div>
+                <p class="vp-desc">技术破局的关键在于重构底层几何逻辑：首先构建悬空的【偏移平面】建立 2D 文本投影；随后放弃常规拉伸，改用高阶的 <span class="vp-highlight">贴合面法向拉伸</span>。</p>
+            </div>
+            <div class="vp-row">
+                <div class="vp-label">[解算结果]</div>
+                <p class="vp-desc">强制令拉伸起始面紧密贴合目标三维曲面，成功实现了顺应曲面法向、深度精确至 -0.2mm 的 SWJTU 专属文本凹印。这验证了在参数化设计中，逻辑推演能力远大于死记硬背特征指令。</p>
+            </div>
+        </div>
+
+        <h3>📸 渲染视图与物理仿真</h3>
         <div class="media-grid">
             <div class="media-item">
-                < img src="../assets/drawing-01.jpg" alt="图纸缺失">
-                <div class="caption">✧ 概念草图：初期构思 ✧</div>
+                <img src="../assets/week02_topology.jpg" alt="全局拓扑结构展示">
+                <div class="caption">✧ 引力悬浮戒设计图展示 ✧<br><span style="font-size: 0.75rem; font-weight: normal;">(手工操作)</span></div>
             </div>
             <div class="media-item">
-                < img src="../assets/photo-01.jpg" alt="照片缺失">
-                <div class="caption">✧ 实拍记录：环境搭建完成 ✧</div>
+                <br>
+                <img src="../assets/week02_detail.jpg" alt="精密干涉装配特写">
+                <div class="caption">✧ 引力悬浮戒渲染图展示 ✧<br><span style="font-size: 0.75rem; font-weight: normal;">(亚光黑色质感)</span></div>
             </div>
         </div>
 
-        <h3>💻 嵌入式代码 (Embedded Code)</h3>
-        <p>这是我本周编写的基础测试代码：</p >
-        <div class="code-block">
-<pre><code>// Hello World Test
-function startJourney() {
-    console.log("Week 01 is ready to go!");
-}
-startJourney();</code></pre>
+        <div class="media-grid">
+            <div class="media-item">
+                <img src="../assets/week02_ring2_swjtu.jpg" alt="SWJTU微米级曲面阴刻">
+                <div class="caption">✧ SWJTU文本法向阴刻细节 ✧<br><span style="font-size: 0.75rem; font-weight: normal;">(校庆元素戒指)</span></div>
+            </div>
+            <div class="media-item">
+                <img src="../assets/week02_render.jpg" alt="CMF渲染引擎调校成果">
+                <div class="caption">✧ 校庆元素戒指最终渲染 ✧</div>
+            </div>
         </div>
 
-        <h3>🎬 演示视频 (Demo Video)</h3>
-        <div class="video-container">
-            <iframe src="//player.bilibili.com/player.html?aid=你的ID" scrolling="no" border="0" frameborder="no" framespacing="0" allowfullscreen="true"></iframe>
-        </div>
+        <h3>🧠 工程哲学与反思 </h3>
+        <p class="intro-text" style="border:none; padding-bottom: 0;">
+            极简，往往是技术克制后的结果。越是无冗余的外观设计，越需要严苛的底层参数支撑。本项目中 4.0mm 缺口与 4.5mm 球体之间违背常规认知的“悬浮装配”，在现实加工中需要极高的公差控制（Tolerance Control）与材料力学性能测试。数字模型仅仅是研发的第一步，但它完美诠释了<strong>“将复杂工程隐藏于极简几何之下”</strong>的现代工业设计哲学。
+        </p>
     </main>
 </div>
 </body>
